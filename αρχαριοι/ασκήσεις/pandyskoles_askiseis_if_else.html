@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Πανδύσκολες ασκήσεις if / else</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17293F;
+    --navy:#143A6B;
+    --blue:#2B6CD9;
+    --sky:#7FB5F5;
+    --mist:#EDF4FF;
+    --mist-2:#D5E6FB;
+    --edge:#C5DAF7;
+    --muted:#63809F;
+    --user:#B45309;        /* τι πληκτρολογεί ο χρήστης */
+    --screen:#1E3756;      /* τι τυπώνει ο υπολογιστής */
+  }
+
+  @page{
+    size:A4;
+    margin:15mm 15mm 14mm;
+    @bottom-center{
+      content:counter(page) " / " counter(pages);
+      font-family:"Comfortaa","FreeSans",sans-serif;
+      font-size:8.5pt;
+      color:#9BB2CC;
+    }
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:"Nunito","Open Sans","FreeSans",sans-serif;
+    font-size:10.2pt;
+    line-height:1.46;
+  }
+
+  h1{
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-weight:700;
+    font-size:14pt;
+    line-height:1.3;
+    color:var(--navy);
+    margin:0 0 3px;
+  }
+  .rule{height:2pt;background:var(--blue);width:46px;margin:0 0 12px;}
+
+  /* ---------- section headings ---------- */
+  h2{
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-weight:700;
+    font-size:11pt;
+    color:var(--navy);
+    margin:4px 0 10px;
+    padding-bottom:4px;
+    border-bottom:0.9pt solid var(--edge);
+    break-after:avoid;
+    page-break-after:avoid;
+  }
+  h2 span{
+    font-weight:500;
+    font-size:9.4pt;
+    color:var(--muted);
+    margin-left:6px;
+  }
+  h2.next{margin-top:20px;}
+
+  /* ---------- legend ---------- */
+  .legend{
+    display:table;
+    width:100%;
+    border:0.9pt solid var(--edge);
+    border-radius:10px;
+    background:var(--mist);
+    padding:7px 12px;
+    margin:0 0 16px;
+  }
+  .legend .k{
+    display:table-cell;
+    width:50%;
+    vertical-align:middle;
+    font-size:9.2pt;
+  }
+  .legend .sw{
+    display:inline-block;
+    width:9px;height:9px;border-radius:3px;
+    margin-right:6px;vertical-align:0;
+  }
+  .legend .sw.s{background:var(--screen);}
+  .legend .sw.u{background:var(--user);}
+  .legend b{font-family:"JetBrains Mono","DejaVu Sans Mono","FreeMono",monospace;font-size:8.8pt;}
+
+  /* ---------- exercises ---------- */
+  .ex{
+    display:table;
+    width:100%;
+    margin:0 0 12px;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .ex .no{display:table-cell;width:34px;vertical-align:top;}
+  .ex .no div{
+    width:24px;height:24px;
+    border-radius:50%;
+    background:var(--blue);
+    color:#ffffff;
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-weight:700;
+    font-size:9.6pt;
+    line-height:24px;
+    text-align:center;
+  }
+  /* theory questions: outlined number */
+  .ex.th .no div{
+    background:#ffffff;
+    color:var(--blue);
+    border:1.3pt solid var(--blue);
+    line-height:21px;
+  }
+  .ex .body{display:table-cell;vertical-align:top;}
+  .ex p{margin:0;}
+  .ex p + p{margin-top:6px;}
+
+  ul.dash{list-style:none;margin:6px 0 0;padding:0;}
+  ul.dash li{position:relative;padding-left:16px;margin:0 0 3px;}
+  ul.dash li::before{
+    content:"";position:absolute;left:0;top:8px;
+    width:8px;height:2px;border-radius:1px;background:var(--sky);
+  }
+  ul.dash + p{margin-top:6px;}
+
+  .caption{
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-size:8.8pt;
+    color:var(--muted);
+    margin:8px 0 3px !important;
+    break-after:avoid;
+    page-break-after:avoid;
+  }
+
+  /* ---------- terminal box ---------- */
+  .term{
+    border:0.9pt solid var(--edge);
+    border-radius:10px;
+    overflow:hidden;
+    margin:0 0 4px;
+    background:#FFFFFF;
+    break-inside:avoid;
+    page-break-inside:avoid;
+    break-before:avoid;
+    page-break-before:avoid;
+  }
+  .term .bar{
+    background:var(--mist);
+    border-bottom:0.9pt solid var(--edge);
+    padding:4px 9px;
+    font-size:0;
+    line-height:0;
+  }
+  .term .bar i{
+    display:inline-block;
+    width:6px;height:6px;border-radius:50%;
+    background:var(--sky);
+    margin-right:4px;
+  }
+  .term .bar i:nth-child(2){background:#A9CCF4;}
+  .term .bar i:nth-child(3){background:#C9DFF8;}
+  .term .scr{padding:8px 11px 9px;}
+  .term pre{
+    font-family:"JetBrains Mono","DejaVu Sans Mono","FreeMono",monospace;
+    font-size:9.2pt;
+    line-height:1.55;
+    margin:0;
+    white-space:pre-wrap;
+    color:var(--screen);
+  }
+  .term .u{color:var(--user);font-weight:700;}
+
+  /* ---------- code box (Python listings in the theory part) ---------- */
+  .term.code{background:#FBFDFF;margin:8px 0 4px;}
+  .term.code .bar{position:relative;}
+  .term.code .bar b{
+    position:absolute;right:10px;top:3px;
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-weight:700;
+    font-size:7.4pt;line-height:9px;
+    color:var(--muted);
+    letter-spacing:0.4px;
+  }
+  .term.code pre{font-size:9pt;}
+  .kw{color:var(--blue);font-weight:700;}
+  .fn{color:#6A4BB0;}
+  .st{color:#2F7D57;}
+  .nm{color:#B23A48;}
+
+  /* two example runs side by side */
+  .pair{display:table;width:100%;table-layout:fixed;break-inside:avoid;page-break-inside:avoid;}
+  .pair > div{display:table-cell;vertical-align:top;}
+  .pair > div + div{padding-left:12px;}
+
+  /* ---------- chess board ---------- */
+  .board{
+    display:table;
+    width:100%;
+    margin:9px 0 2px;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .board .pic{display:table-cell;vertical-align:middle;width:176px;}
+  .board .txt{
+    display:table-cell;vertical-align:middle;
+    padding-left:12px;
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-size:8.8pt;
+    color:var(--muted);
+  }
+  .board svg{display:block;}
+  .board .pic .cap{
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-size:8.2pt;line-height:1.35;color:var(--muted);
+    margin:4px 0 0 4px;width:168px;
+  }
+  .board .runs{display:table-cell;vertical-align:top;padding-left:16px;}
+  .board .runs .caption:first-child{margin-top:0 !important;}
+
+  .note{
+    display:table;width:100%;
+    background:var(--mist);
+    border:0.9pt solid var(--edge);
+    border-left:4.5pt solid var(--blue);
+    border-radius:4px 12px 12px 4px;
+    padding:8px 11px;
+    margin:8px 0 0;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .note .m{display:table-cell;width:24px;vertical-align:top;}
+  .note .m div{
+    width:18px;height:18px;border-radius:6px;background:var(--blue);
+    color:#ffffff;font-family:"Comfortaa","FreeSans",sans-serif;font-weight:700;
+    font-size:8.5pt;line-height:18px;text-align:center;
+  }
+  .note .t2{display:table-cell;vertical-align:top;}
+  .note p{margin:0;}
+
+  /* no ligatures in the terminal text */
+  pre, .term .u, .legend b{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0;
+  }
+
+
+  /* ---------- data tables ---------- */
+  .tbl{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    border:0.9pt solid var(--edge);
+    border-radius:10px;
+    overflow:hidden;
+    margin:8px 0 6px;
+    font-size:9.4pt;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .tbl th{
+    background:var(--mist);
+    color:var(--navy);
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-weight:700;
+    font-size:8.6pt;
+    text-align:left;
+    padding:6px 11px;
+    border-bottom:0.9pt solid var(--edge);
+  }
+  .tbl td{
+    padding:4.5px 11px;
+    border-bottom:0.6pt solid #E3EDFA;
+  }
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl tbody tr:nth-child(even) td{background:#F8FBFF;}
+  .tbl th.n, .tbl td.n{text-align:center;width:22%;}
+  .tbl td.n{
+    font-family:"JetBrains Mono","DejaVu Sans Mono","FreeMono",monospace;
+    font-size:8.9pt;
+    color:var(--screen);
+  }
+  .tbl td.free{font-family:"Nunito","Open Sans","FreeSans",sans-serif;font-size:9.4pt;color:#2F7D57;font-weight:700;}
+  .tbl td.first{font-weight:600;}
+  .tbl.narrow{width:72%;}
+  .tbl .sm{font-weight:400;color:var(--muted);font-size:8.4pt;}
+
+  /* ---------- figures ---------- */
+  .fig{
+    margin:9px 0 4px;
+    border:0.9pt solid var(--edge);
+    border-radius:10px;
+    background:#FBFDFF;
+    padding:6px 8px 4px;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .fig .ft{
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-size:8.4pt;font-weight:700;color:var(--muted);
+    margin:0 0 2px 4px !important;
+  }
+  .fig svg{display:block;margin:0 auto;width:100%;height:auto;}
+
+  .sub{
+    font-family:"Comfortaa","FreeSans",sans-serif;
+    font-weight:700;font-size:9.6pt;color:var(--navy);
+    margin:8px 0 0 !important;
+  }
+  sup{font-size:70%;line-height:0;}
+  .menu{
+    display:inline-block;
+    font-family:"JetBrains Mono","DejaVu Sans Mono","FreeMono",monospace;
+    font-size:8.9pt;color:var(--screen);
+    background:var(--mist);
+    border:0.9pt solid var(--edge);
+    border-radius:8px;
+    padding:4px 12px;
+    margin:6px 0 0;
+    line-height:1.55;
+  }
+  .q{color:var(--navy);font-style:italic;}
+</style>
+</head>
+<body>
+<h1>Πανδύσκολες ασκήσεις if / else</h1>
+<div class="rule"></div>
+
+<div class="legend">
+  <div class="k"><span class="sw s"></span>Ό,τι τυπώνει ο <b>υπολογιστής</b></div>
+  <div class="k"><span class="sw u"></span>Ό,τι πληκτρολογεί ο <b>χρήστης</b></div>
+</div>
+
+<h2>Ασκήσεις</h2>
+
+<!-- ============================ 1. ΓΗΠΕΔΟ ============================ -->
+<div class="ex">
+  <div class="no"><div>1</div></div>
+  <div class="body">
+    <p>Δύο ομάδες ποδοσφαίρου θέλουν να χρησιμοποιήσουν ένα γήπεδο την ίδια ημέρα. Η κάθε μία δηλώνει την ώρα έναρξης και την ώρα λήξης της κράτησής της, ως ακέραιους από 0 έως 24.</p>
+    <p>Το πρόγραμμα πρέπει πρώτα να ελέγχει την εγκυρότητα των ωρών: η ώρα έναρξης κάθε κράτησης πρέπει να είναι μικρότερη από την ώρα λήξης. Στη συνέχεια αποφασίζει αν:</p>
+    <ul class="dash">
+      <li>οι κρατήσεις είναι ακριβώς ίδιες,</li>
+      <li>η πρώτη κράτηση περιέχεται ολόκληρη στη δεύτερη,</li>
+      <li>η δεύτερη κράτηση περιέχεται ολόκληρη στην πρώτη,</li>
+      <li>οι κρατήσεις επικαλύπτονται μερικώς,</li>
+      <li>οι κρατήσεις δεν συγκρούονται.</li>
+    </ul>
+    <p>Αν υπάρχει επικάλυψη, να εμφανίζεται και η διάρκειά της σε ώρες. Αν η μία κράτηση τελειώνει ακριβώς τη στιγμή που αρχίζει η άλλη, οι κρατήσεις <b>δεν</b> συγκρούονται.</p>
+
+    <div class="pair">
+      <div>
+    <p class="caption">Παράδειγμα εξόδου για μερική επικάλυψη:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>1η ομάδα, έναρξη:<span class="u">10</span>
+1η ομάδα, λήξη:<span class="u">14</span>
+2η ομάδα, έναρξη:<span class="u">12</span>
+2η ομάδα, λήξη:<span class="u">16</span>
+Οι κρατήσεις επικαλύπτονται μερικώς
+Διάρκεια επικάλυψης: 2 ώρες</pre></div>
+    </div>
+      </div>
+      <div>
+    <p class="caption">Παράδειγμα εξόδου για διαδοχικές κρατήσεις:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>1η ομάδα, έναρξη:<span class="u">9</span>
+1η ομάδα, λήξη:<span class="u">11</span>
+2η ομάδα, έναρξη:<span class="u">11</span>
+2η ομάδα, λήξη:<span class="u">13</span>
+Οι κρατήσεις δεν συγκρούονται</pre></div>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 2. ΤΡΙΓΩΝΑ ============================ -->
+<div class="ex">
+  <div class="no"><div>2</div></div>
+  <div class="body">
+    <p>Γράψτε ένα πρόγραμμα που δέχεται ως είσοδο τρεις θετικούς ακέραιους αριθμούς, οι οποίοι αντιστοιχούν στα μήκη των πλευρών ενός τριγώνου.</p>
+    <p>Αρχικά, πρέπει να ελέγχεται αν μπορεί να σχηματιστεί τρίγωνο. Για να σχηματιστεί, το άθροισμα <b>οποιωνδήποτε</b> δύο πλευρών πρέπει να είναι μεγαλύτερο από την τρίτη. Αν σχηματίζεται τρίγωνο, το πρόγραμμα πρέπει να εμφανίζει δύο χαρακτηρισμούς.</p>
+
+    <p class="sub">Ως προς τις πλευρές:</p>
+    <ul class="dash">
+      <li><b>Ισόπλευρο:</b> όλες οι πλευρές ίσες.</li>
+      <li><b>Ισοσκελές:</b> ακριβώς δύο πλευρές ίσες.</li>
+      <li><b>Σκαληνό:</b> όλες οι πλευρές διαφορετικές.</li>
+    </ul>
+    <div class="fig">
+      <p class="ft">Οι ίσες πλευρές έχουν τον ίδιο αριθμό από γραμμούλες.</p>
+      <svg width="600" height="150" viewBox="0 0 600 150" xmlns="http://www.w3.org/2000/svg">
+<polygon points="48.0,112.0 152.0,112.0 100.0,21.9" fill="#EDF4FF" stroke="#2B6CD9" stroke-width="2.2" stroke-linejoin="round"/>
+<g stroke="#2B6CD9" stroke-width="2.2" stroke-linecap="round"><line x1="100.0" y1="106.5" x2="100.0" y2="117.5"/><line x1="121.2" y1="69.7" x2="130.8" y2="64.2"/><line x1="78.8" y1="69.7" x2="69.2" y2="64.2"/></g>
+<text x="100.0" y="140" font-family="Comfortaa, FreeSans, sans-serif" font-size="12.5" font-weight="700" fill="#143A6B" text-anchor="middle">Ισόπλευρο</text>
+<polygon points="265.0,112.0 335.0,112.0 300.0,26.5" fill="#EDF4FF" stroke="#2B6CD9" stroke-width="2.2" stroke-linejoin="round"/>
+<g stroke="#2B6CD9" stroke-width="2.2" stroke-linecap="round"><line x1="312.4" y1="71.3" x2="322.6" y2="67.2"/><line x1="287.6" y1="71.3" x2="277.4" y2="67.2"/></g>
+<text x="300.0" y="140" font-family="Comfortaa, FreeSans, sans-serif" font-size="12.5" font-weight="700" fill="#143A6B" text-anchor="middle">Ισοσκελές</text>
+<polygon points="430.0,112.0 570.0,112.0 458.0,32.0" fill="#EDF4FF" stroke="#2B6CD9" stroke-width="2.2" stroke-linejoin="round"/>
+<g stroke="#2B6CD9" stroke-width="2.2" stroke-linecap="round"><line x1="500.0" y1="106.5" x2="500.0" y2="117.5"/><line x1="512.8" y1="77.9" x2="519.2" y2="69.0"/><line x1="508.8" y1="75.0" x2="515.2" y2="66.1"/><line x1="450.8" y1="69.1" x2="440.5" y2="65.5"/><line x1="449.2" y1="73.8" x2="438.8" y2="70.2"/><line x1="447.5" y1="78.5" x2="437.2" y2="74.9"/></g>
+<text x="500.0" y="140" font-family="Comfortaa, FreeSans, sans-serif" font-size="12.5" font-weight="700" fill="#143A6B" text-anchor="middle">Σκαληνό</text>
+</svg>
+    </div>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="no"></div>
+  <div class="body">
+    <p class="sub" style="margin-top:0 !important">Ως προς τις γωνίες, αν c είναι η μεγαλύτερη πλευρά και a, b οι άλλες δύο:</p>
+    <ul class="dash">
+      <li><b>Ορθογώνιο:</b> c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup></li>
+      <li><b>Αμβλυγώνιο:</b> c<sup>2</sup> &gt; a<sup>2</sup> + b<sup>2</sup></li>
+      <li><b>Οξυγώνιο:</b> c<sup>2</sup> &lt; a<sup>2</sup> + b<sup>2</sup></li>
+    </ul>
+    <div class="fig">
+      <p class="ft">Η γωνία απέναντι από τη μεγαλύτερη πλευρά c κρίνει το είδος του τριγώνου.</p>
+      <svg width="600" height="164" viewBox="0 0 600 164" xmlns="http://www.w3.org/2000/svg">
+<polygon points="25.0,104.0 175.0,104.0 77.0,32.6" fill="#EDF4FF" stroke="#2B6CD9" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="25.0" y1="104" x2="175.0" y2="104" stroke="#143A6B" stroke-width="3" stroke-linecap="round"/>
+<polyline points="70.5,41.5 79.4,48.0 85.9,39.1" fill="none" stroke="#143A6B" stroke-width="1.5"/>
+<text x="40.4" y="69.3" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#63809F" text-anchor="middle">a</text>
+<text x="136.4" y="68.6" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#63809F" text-anchor="middle">b</text>
+<text x="104.3" y="121.3" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#143A6B" text-anchor="middle" font-weight="700">c</text>
+<text x="100.0" y="142" font-family="Comfortaa, FreeSans, sans-serif" font-size="12.5" font-weight="700" fill="#143A6B" text-anchor="middle">Ορθογώνιο</text>
+<text x="100.0" y="160" font-family="Open Sans, Nunito, FreeSans, sans-serif" font-size="12" fill="#63809F" text-anchor="middle">c² = a² + b²</text>
+<polygon points="225.0,104.0 375.0,104.0 267.0,64.0" fill="#EDF4FF" stroke="#2B6CD9" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="225.0" y1="104" x2="375.0" y2="104" stroke="#143A6B" stroke-width="3" stroke-linecap="round"/>
+<path d="M256.1,74.3 A15,15 0 0 0 281.1,69.2" fill="none" stroke="#143A6B" stroke-width="1.5"/>
+<text x="235.1" y="86.3" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#63809F" text-anchor="middle">a</text>
+<text x="331.8" y="85.8" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#63809F" text-anchor="middle">b</text>
+<text x="308.9" y="118.8" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#143A6B" text-anchor="middle" font-weight="700">c</text>
+<text x="300.0" y="142" font-family="Comfortaa, FreeSans, sans-serif" font-size="12.5" font-weight="700" fill="#143A6B" text-anchor="middle">Αμβλυγώνιο</text>
+<text x="300.0" y="160" font-family="Open Sans, Nunito, FreeSans, sans-serif" font-size="12" fill="#63809F" text-anchor="middle">c² &gt; a² + b²</text>
+<polygon points="425.0,104.0 575.0,104.0 507.0,12.0" fill="#EDF4FF" stroke="#2B6CD9" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="425.0" y1="104" x2="575.0" y2="104" stroke="#143A6B" stroke-width="3" stroke-linecap="round"/>
+<path d="M495.7,24.7 A17,17 0 0 0 517.1,25.7" fill="none" stroke="#143A6B" stroke-width="1.5"/>
+<text x="455.9" y="57.7" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#63809F" text-anchor="middle">a</text>
+<text x="551.2" y="57.9" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#63809F" text-anchor="middle">b</text>
+<text x="498.9" y="122.0" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="12.5" font-style="italic" fill="#143A6B" text-anchor="middle" font-weight="700">c</text>
+<text x="500.0" y="142" font-family="Comfortaa, FreeSans, sans-serif" font-size="12.5" font-weight="700" fill="#143A6B" text-anchor="middle">Οξυγώνιο</text>
+<text x="500.0" y="160" font-family="Open Sans, Nunito, FreeSans, sans-serif" font-size="12" fill="#63809F" text-anchor="middle">c² &lt; a² + b²</text>
+</svg>
+    </div>
+
+    <div class="pair">
+      <div>
+    <p class="caption">Παράδειγμα εξόδου για τρίγωνο:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>1η πλευρά:<span class="u">5</span>
+2η πλευρά:<span class="u">5</span>
+3η πλευρά:<span class="u">8</span>
+Ισοσκελές
+Αμβλυγώνιο</pre></div>
+    </div>
+      </div>
+      <div>
+    <p class="caption">Όταν δεν σχηματίζεται τρίγωνο:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>1η πλευρά:<span class="u">1</span>
+2η πλευρά:<span class="u">2</span>
+3η πλευρά:<span class="u">3</span>
+Δεν σχηματίζεται τρίγωνο</pre></div>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 3. ΚΑΤΑΤΑΞΗ ============================ -->
+<div class="ex">
+  <div class="no"><div>3</div></div>
+  <div class="body">
+    <p>Σε έναν διαγωνισμό συμμετέχουν τρεις παίκτες. Για κάθε παίκτη το πρόγραμμα δέχεται το όνομά του (με μικρά λατινικά γράμματα), τους πόντους που συγκέντρωσε και τον χρόνο που χρειάστηκε. Η κατάταξη καθορίζεται ως εξής:</p>
+    <ul class="dash">
+      <li>Προηγείται ο παίκτης με τους <b>περισσότερους</b> πόντους.</li>
+      <li>Σε ισοβαθμία, προηγείται εκείνος με τον <b>μικρότερο</b> χρόνο.</li>
+      <li>Αν συμπίπτουν και οι χρόνοι, προηγείται εκείνος του οποίου το όνομα εμφανίζεται πρώτο αλφαβητικά.</li>
+    </ul>
+    <p>Να εμφανίζεται ολόκληρη η κατάταξη, από την πρώτη μέχρι την τρίτη θέση. Θεωρήστε ότι τα ονόματα είναι διαφορετικά, οι πόντοι μη αρνητικοί και οι χρόνοι θετικοί.</p>
+
+    <p class="caption">Παράδειγμα εξόδου:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>όνομα 1:<span class="u">maria</span>
+πόντοι 1:<span class="u">80</span>
+χρόνος 1:<span class="u">120</span>
+όνομα 2:<span class="u">nikos</span>
+πόντοι 2:<span class="u">90</span>
+χρόνος 2:<span class="u">150</span>
+όνομα 3:<span class="u">anna</span>
+πόντοι 3:<span class="u">80</span>
+χρόνος 3:<span class="u">120</span>
+1. nikos
+2. anna
+3. maria</pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 4. ΚΑΤΑΣΤΗΜΑ ============================ -->
+<div class="ex">
+  <div class="no"><div>4</div></div>
+  <div class="body">
+    <p>Ένα ηλεκτρονικό κατάστημα εφαρμόζει διαφορετικές εκπτώσεις και χρεώσεις μεταφορικών. Το πρόγραμμα ζητά το αρχικό ποσό της παραγγελίας, αν ο πελάτης είναι μέλος και αν διαθέτει εκπτωτικό κουπόνι («ναι»/«όχι»). Οι εκπτώσεις υπολογίζονται με βάση τον παρακάτω πίνακα:</p>
+
+    <table class="tbl">
+      <thead><tr><th>Αρχικό ποσό</th><th class="n">Απλός πελάτης</th><th class="n">Μέλος</th></tr></thead>
+      <tbody>
+        <tr><td class="first">κάτω από 50€</td><td class="n">0%</td><td class="n">5%</td></tr>
+        <tr><td class="first">από 50€ έως κάτω από 100€</td><td class="n">5%</td><td class="n">10%</td></tr>
+        <tr><td class="first">από 100€ έως κάτω από 200€</td><td class="n">10%</td><td class="n">15%</td></tr>
+        <tr><td class="first">από 200€ και πάνω</td><td class="n">15%</td><td class="n">20%</td></tr>
+      </tbody>
+    </table>
+
+    <p>Αν ο πελάτης έχει κουπόνι και η αρχική αξία της παραγγελίας είναι τουλάχιστον 80€, δικαιούται επιπλέον έκπτωση 10 ποσοστιαίων μονάδων. Ωστόσο, η συνολική έκπτωση <b>δεν μπορεί να ξεπερνά το 25%</b>.</p>
+    <p>Στη συνέχεια υπολογίζονται τα μεταφορικά, με βάση το ποσό <b>μετά</b> την έκπτωση:</p>
+
+    <table class="tbl narrow">
+      <thead><tr><th>Ποσό μετά την έκπτωση</th><th class="n">Μεταφορικά</th></tr></thead>
+      <tbody>
+        <tr><td class="first">κάτω από 50€</td><td class="n">5€</td></tr>
+        <tr><td class="first">από 50€ έως κάτω από 100€</td><td class="n">2€</td></tr>
+        <tr><td class="first">από 100€ και πάνω</td><td class="n free">Δωρεάν</td></tr>
+      </tbody>
+    </table>
+
+    <p>Το πρόγραμμα εμφανίζει το ποσοστό έκπτωσης, την αξία μετά την έκπτωση, τα μεταφορικά και το τελικό ποσό. Μηδενικό ή αρνητικό αρχικό ποσό θεωρείται άκυρο.</p>
+
+    <div class="pair">
+      <div>
+    <p class="caption">Παράδειγμα εξόδου:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>ποσό:<span class="u">90</span>
+μέλος;<span class="u">ναι</span>
+κουπόνι;<span class="u">ναι</span>
+Έκπτωση: 20%
+Ποσό μετά την έκπτωση: 72.00€
+Μεταφορικά: 2.00€
+Τελικό ποσό: 74.00€</pre></div>
+    </div>
+      </div>
+      <div>
+    <p class="caption">Όταν η έκπτωση ξεπερνά το όριο:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>ποσό:<span class="u">250</span>
+μέλος;<span class="u">ναι</span>
+κουπόνι;<span class="u">ναι</span>
+Έκπτωση: 25%
+Ποσό μετά την έκπτωση: 187.50€
+Μεταφορικά: 0.00€
+Τελικό ποσό: 187.50€</pre></div>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 5. ATM ============================ -->
+<div class="ex">
+  <div class="no"><div>5</div></div>
+  <div class="body">
+    <p>Δημιουργήστε ένα πρόγραμμα που προσομοιώνει τη λειτουργία ενός ATM. Ο σωστός κωδικός PIN είναι <b>4321</b>, το αρχικό υπόλοιπο είναι <b>250€</b> και το ημερήσιο όριο ανάληψης είναι <b>300€</b>.</p>
+    <p>Αρχικά, το πρόγραμμα ζητά τον κωδικό PIN. Αν είναι λανθασμένος, δίνει μία δεύτερη ευκαιρία. Αν και η δεύτερη προσπάθεια είναι λανθασμένη, εμφανίζει «Η κάρτα μπλοκαρίστηκε» και δεν κάνει άλλες ερωτήσεις. Αν ο κωδικός είναι σωστός, εμφανίζεται το μενού:</p>
+    <div class="menu">1. Προβολή υπολοίπου<br>2. Ανάληψη<br>3. Κατάθεση<br>4. Έξοδος</div>
+    <p>Αν ο χρήστης δώσει άλλη επιλογή, εμφανίζεται «Μη έγκυρη επιλογή». Για την ανάληψη ισχύουν οι παρακάτω κανόνες:</p>
+    <ul class="dash">
+      <li>Το ποσό πρέπει να είναι θετικό και πολλαπλάσιο του 10.</li>
+      <li>Δεν πρέπει να ξεπερνά το ημερήσιο όριο των 300€.</li>
+      <li>Για ανάληψη άνω των 100€ υπάρχει προμήθεια 2€.</li>
+      <li>Το υπόλοιπο πρέπει να επαρκεί για το ποσό <b>και</b> την προμήθεια.</li>
+    </ul>
+    <p>Για την κατάθεση, το ποσό πρέπει να είναι θετικό και πολλαπλάσιο του 5. Το πρόγραμμα εκτελεί μόνο <b>μία</b> συναλλαγή. Σε περίπτωση επιτυχούς ανάληψης ή κατάθεσης, εμφανίζει το νέο υπόλοιπο.</p>
+
+    <div class="pair">
+      <div>
+    <p class="caption">Παράδειγμα εξόδου για ανάληψη:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>PIN:<span class="u">1234</span>
+Λάθος PIN, δοκίμασε ξανά
+PIN:<span class="u">4321</span>
+1. Προβολή υπολοίπου
+2. Ανάληψη
+3. Κατάθεση
+4. Έξοδος
+επιλογή:<span class="u">2</span>
+ποσό:<span class="u">150</span>
+Νέο υπόλοιπο: 98€</pre></div>
+    </div>
+      </div>
+      <div>
+    <p class="caption">Παράδειγμα εξόδου για λάθος PIN δύο φορές:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>PIN:<span class="u">1111</span>
+Λάθος PIN, δοκίμασε ξανά
+PIN:<span class="u">2222</span>
+Η κάρτα μπλοκαρίστηκε</pre></div>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 6. ΔΙΑΜΑΝΤΙ ============================ -->
+<div class="ex">
+  <div class="no"><div>6</div></div>
+  <div class="body">
+    <p>Ένα πολύτιμο διαμάντι εξαφανίστηκε από ένα μουσείο. Υπάρχουν τρεις ύποπτοι: ο Joker, ο Darth Vader και η Ελένη. Γνωρίζουμε με βεβαιότητα ότι υπάρχει <b>ακριβώς ένας</b> ένοχος. Οι ύποπτοι ισχυρίζονται:</p>
+
+    <table class="tbl narrow">
+      <thead><tr><th style="width:30%">Ύποπτος</th><th>Ισχυρισμός</th></tr></thead>
+      <tbody>
+        <tr><td class="first">Joker</td><td class="q">«Δεν είμαι εγώ ο ένοχος.»</td></tr>
+        <tr><td class="first">Darth Vader</td><td class="q">«Ο Joker είναι ο ένοχος.»</td></tr>
+        <tr><td class="first">Ελένη</td><td class="q">«Ο Darth Vader δεν είναι ο ένοχος.»</td></tr>
+      </tbody>
+    </table>
+
+    <p>Η αστυνομία, χάρη σε έναν αξιόπιστο μάρτυρα, γνωρίζει <b>πόσα</b> από τα τρία άτομα λένε αλήθεια, αλλά δεν γνωρίζει <b>ποια</b>. Το πρόγραμμα ζητά τον αριθμό των αληθινών καταθέσεων (0 έως 3) και εξετάζει ξεχωριστά τα τρία πιθανά σενάρια:</p>
+    <ul class="dash">
+      <li>Είναι ένοχος ο Joker.</li>
+      <li>Είναι ένοχος ο Darth Vader.</li>
+      <li>Είναι ένοχη η Ελένη.</li>
+    </ul>
+    <p>Για κάθε σενάριο πρέπει να υπολογίζει ποιες καταθέσεις θα ήταν <span style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:9pt">True</span> και ποιες <span style="font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;font-size:9pt">False</span>. Στη συνέχεια πρέπει να εμφανίζει όλους τους πιθανούς ενόχους και ένα από τα εξής συμπεράσματα:</p>
+    <ul class="dash">
+      <li>«Ο ένοχος εντοπίστηκε», αν υπάρχει μόνο ένα συμβατό σενάριο.</li>
+      <li>«Δεν υπάρχουν αρκετά στοιχεία», αν υπάρχουν περισσότερα συμβατά σενάρια.</li>
+      <li>«Οι πληροφορίες είναι αντιφατικές», αν δεν υπάρχει κανένα συμβατό σενάριο.</li>
+    </ul>
+
+    <p class="caption">Παράδειγμα εξόδου:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>αληθινές καταθέσεις:<span class="u">2</span>
+Πιθανός ένοχος: Joker
+Πιθανός ένοχος: Ελένη
+Δεν υπάρχουν αρκετά στοιχεία</pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 7. ΔΙΑΣΤΗΜΟΠΛΟΙΟ ============================ -->
+<div class="ex">
+  <div class="no"><div>7</div></div>
+  <div class="body">
+    <p>Ένα διαστημόπλοιο διαθέτει τρεις διαφορετικούς προορισμούς:</p>
+
+    <table class="tbl">
+      <thead><tr><th>Προορισμός</th><th class="n">Απαιτούμενα καύσιμα</th><th class="n">Απαιτούμενο οξυγόνο</th><th class="n">Ημέρες ταξιδιού</th></tr></thead>
+      <tbody>
+        <tr><td class="first">Σελήνη</td><td class="n">20</td><td class="n">15</td><td class="n">3</td></tr>
+        <tr><td class="first">Άρης</td><td class="n">50</td><td class="n">40</td><td class="n">10</td></tr>
+        <tr><td class="first">Ευρώπη <span class="sm">(δορυφόρος του Δία)</span></td><td class="n">80</td><td class="n">70</td><td class="n">20</td></tr>
+      </tbody>
+    </table>
+
+    <p>Ο χρήστης εισάγει τις διαθέσιμες μονάδες καυσίμων, οξυγόνου και τροφίμων, καθώς και τον επιθυμητό προορισμό. Έπειτα απαντά («ναι»/«όχι») αν υπάρχει βοηθητική δεξαμενή, αν υπάρχει σύστημα ανακύκλωσης οξυγόνου και αν υπάρχει βλάβη στον κινητήρα. Για κάθε ημέρα ταξιδιού απαιτούνται δύο μονάδες τροφίμων. Αρνητικές ποσότητες πόρων και άγνωστοι προορισμοί θεωρούνται άκυρες είσοδοι. Ισχύουν οι ακόλουθοι ειδικοί κανόνες:</p>
+    <ul class="dash">
+      <li>Αν υπάρχει βοηθητική δεξαμενή, το διαστημόπλοιο διαθέτει επιπλέον 20 μονάδες καυσίμων.</li>
+      <li>Αν υπάρχει σύστημα ανακύκλωσης οξυγόνου, οι απαιτήσεις οξυγόνου μειώνονται κατά 50%.</li>
+      <li>Αν υπάρχει βλάβη στον κινητήρα, το ταξίδι προς την Ευρώπη απαγορεύεται. Για τους υπόλοιπους προορισμούς απαιτούνται διπλάσια καύσιμα.</li>
+    </ul>
+    <p>Το πρόγραμμα πρέπει να εμφανίζει αν είναι εφικτό το ταξίδι. Αν είναι ανέφικτο, να εμφανίζει <b>όλους</b> τους λόγους για τους οποίους δεν μπορεί να πραγματοποιηθεί. Αν είναι εφικτό, να εμφανίζει τους πόρους που θα απομείνουν μετά την άφιξη.</p>
+
+    <div class="pair">
+      <div>
+    <p class="caption">Παράδειγμα εξόδου για εφικτό ταξίδι:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>καύσιμα:<span class="u">40</span>
+οξυγόνο:<span class="u">25</span>
+τρόφιμα:<span class="u">25</span>
+προορισμός:<span class="u">Άρης</span>
+βοηθητική δεξαμενή;<span class="u">ναι</span>
+ανακύκλωση οξυγόνου;<span class="u">ναι</span>
+βλάβη στον κινητήρα;<span class="u">όχι</span>
+Το ταξίδι είναι εφικτό
+Καύσιμα που απομένουν: 10
+Οξυγόνο που απομένει: 5.0
+Τρόφιμα που απομένουν: 5</pre></div>
+    </div>
+      </div>
+      <div>
+    <p class="caption">Παράδειγμα εξόδου για ανέφικτο ταξίδι:</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="scr"><pre>καύσιμα:<span class="u">100</span>
+οξυγόνο:<span class="u">50</span>
+τρόφιμα:<span class="u">30</span>
+προορισμός:<span class="u">Ευρώπη</span>
+βοηθητική δεξαμενή;<span class="u">όχι</span>
+ανακύκλωση οξυγόνου;<span class="u">όχι</span>
+βλάβη στον κινητήρα;<span class="u">ναι</span>
+Το ταξίδι δεν είναι εφικτό
+Απαγορεύεται λόγω βλάβης
+Δεν επαρκεί το οξυγόνο
+Δεν επαρκούν τα τρόφιμα</pre></div>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
