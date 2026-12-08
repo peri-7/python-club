@@ -336,3 +336,227 @@
     display: block;
   }
 }
+
+/* ==========================================================================
+   Ασκήσεις με αυτόματο έλεγχο (σελίδες «Βήμα-βήμα»).
+   Τα στοιχεία τα φτιάχνει το docs/javascripts/pyex.js· δες hooks/exercises.py.
+   ========================================================================== */
+:root {
+  --pc-ok:      #1E8E4F;
+  --pc-ok-bg:   #E6F6EC;
+  --pc-bad:     #B4412F;
+  --pc-bad-bg:  #FDEDEA;
+}
+[data-md-color-scheme="slate"] {
+  --pc-ok:      #5FD08F;
+  --pc-ok-bg:   #173A28;
+  --pc-bad:     #F08A78;
+  --pc-bad-bg:  #43231E;
+}
+
+.md-typeset .pyex,
+.md-typeset .pyquiz {
+  margin: 1em 0;
+  padding: .7rem .8rem;
+  border: 1.4px solid var(--pc-border);
+  border-radius: 12px;
+  background: var(--md-default-bg-color);
+  transition: border-color .2s ease;
+}
+.md-typeset .pyex.is-solved,
+.md-typeset .pyquiz.is-solved {
+  border-color: var(--pc-ok);
+}
+
+.md-typeset .pyex__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .4rem;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .7rem;
+  color: var(--pc-heading);
+}
+
+.md-typeset .pyex__badge {
+  display: none;
+  color: var(--pc-ok);
+  font-weight: 700;
+}
+.md-typeset .is-solved .pyex__badge {
+  display: inline;
+}
+
+.md-typeset .pyex__code {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .6rem .8rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .78rem;
+  line-height: 1.5;
+  color: var(--md-code-fg-color);
+  background: var(--md-code-bg-color);
+  border: 1.4px dashed var(--pc-sky);
+  border-radius: 12px;
+  resize: vertical;
+  tab-size: 4;
+}
+.md-typeset .pyex__code:focus {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 1px;
+}
+
+.md-typeset .pyex__buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: .6rem;
+}
+.md-typeset .pyex__buttons .md-button,
+.md-typeset .pyquiz .md-button {
+  margin: 0;
+  padding: .35em 1em;
+  cursor: pointer;
+}
+.md-typeset .pyex__buttons .md-button:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+.md-typeset .pyex__kbd {
+  font-size: .65rem;
+  opacity: .7;
+}
+.md-typeset .pyex__reset,
+.md-typeset .pyex-progress__reset {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--md-typeset-a-color);
+  font-size: .65rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.md-typeset .pyex__result {
+  margin-top: .7rem;
+  padding: .5rem .7rem;
+  border-radius: 10px;
+}
+.md-typeset .pyex__result.is-ok    { background: var(--pc-ok-bg); }
+.md-typeset .pyex__result.is-wrong { background: var(--pc-bad-bg); }
+.md-typeset .pyex__out-label {
+  font-size: .65rem;
+  opacity: .8;
+}
+.md-typeset .pyex__screen pre {
+  margin: .3em 0 .5em;
+}
+.md-typeset .pyex__msg,
+.md-typeset .pyquiz__msg {
+  font-weight: 700;
+}
+.md-typeset .pyex__raw {
+  margin-top: .4rem;
+  font-size: .65rem;
+  opacity: .8;
+}
+.md-typeset .is-ok    > .pyex__msg,
+.md-typeset .pyquiz__msg.is-ok    { color: var(--pc-ok); }
+.md-typeset .is-wrong > .pyex__msg,
+.md-typeset .pyquiz__msg.is-wrong { color: var(--pc-bad); }
+
+/* «μάντεψε τι θα τυπώσει» */
+.md-typeset .pyquiz__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+.md-typeset .pyquiz__ask {
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .72rem;
+  color: var(--pc-heading);
+}
+.md-typeset .pyquiz__input {
+  width: 10rem;
+  padding: .35rem .6rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .78rem;
+  color: var(--md-code-fg-color);
+  background: var(--md-code-bg-color);
+  border: 1.4px dashed var(--pc-sky);
+  border-radius: 8px;
+}
+.md-typeset .pyquiz__msg:not(:empty) {
+  margin-top: .4rem;
+}
+
+/* πρόοδος: κουτί κάτω από τον τίτλο + σήμα κάτω δεξιά */
+.md-typeset .pyex-progress {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  margin: 0 0 1.5rem;
+  padding: .7rem .9rem;
+  border: 1.4px solid var(--pc-border);
+  border-radius: 12px;
+  background: var(--pc-surface);
+  font-size: .72rem;
+}
+.md-typeset .pyex-progress__top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.md-typeset .pyex-progress__py {
+  opacity: .75;
+}
+.md-typeset .pyex-progress__bar {
+  height: .55rem;
+  border-radius: 1rem;
+  background: var(--pc-border);
+  overflow: hidden;
+}
+.md-typeset .pyex-progress__fill {
+  height: 100%;
+  width: 0;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, var(--pc-blue), var(--pc-ok));
+  transition: width .4s ease;
+}
+.md-typeset .pyex-progress__done {
+  display: none;
+  font-weight: 700;
+  color: var(--pc-ok);
+}
+.md-typeset .pyex-progress.is-complete .pyex-progress__done {
+  display: block;
+}
+.md-typeset .pyex-progress__reset {
+  align-self: flex-end;
+  margin: 0;
+}
+
+.pyex-floating {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3;
+  padding: .4rem .8rem;
+  border-radius: 2rem;
+  background: var(--pc-navy);
+  color: #FFFFFF !important;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .75rem;
+  box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .25);
+  text-decoration: none;
+}
+.pyex-floating.is-complete {
+  background: var(--pc-ok);
+}

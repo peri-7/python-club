@@ -56,9 +56,19 @@ theme:
 extra_css:
   - stylesheets/extra.css
 
+# Ασκήσεις με αυτόματο έλεγχο στις σελίδες «Βήμα-βήμα»: η Python τρέχει στον
+# browser (Pyodide, από CDN — φορτώνεται μόνο σε σελίδες που έχουν ασκήσεις).
+extra_javascript:
+  - javascripts/pyex.js
+
 # Χρωματίζει τα ```screen μπλοκ (έξοδος υπολογιστή vs είσοδος χρήστη) και ελέγχει
 # ότι κάθε μπλοκ εξόδου είναι γραμμένο σωστά. Δες hooks/screen_examples.py.
+#
+# Το exercises.py μετατρέπει τα ```exercise / ```quiz μπλοκ σε ασκήσεις με αυτόματο
+# έλεγχο, και στο build ελέγχει ότι κάθε λύση περνάει τα tests της. Πρέπει να
+# είναι ΠΡΙΝ από το screen_examples.py, γιατί παράγει ```screen μπλοκ.
 hooks:
+  - hooks/exercises.py
   - hooks/screen_examples.py
 
 plugins:
@@ -126,6 +136,8 @@ nav:
           - 'Μάθημα 3': beginners/exercises/lesson-03.md
           - 'Μάθημα 3 · δύσκολες': beginners/exercises/lesson-03-hard.md
           - 'Μάθημα 3 · πανδύσκολες': beginners/exercises/lesson-03-extreme.md
+      - Βήμα-βήμα:
+          - 'Αριθμητικές πράξεις': beginners/step-by-step/arithmetic.md
 
   - Προχωρημένοι:                              # <-- ΟΝΟΜΑ ΚΑΡΤΕΛΑΣ 2
       - advanced/index.md
