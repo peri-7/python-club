@@ -6,6 +6,14 @@
  * pyex_runner.py — τον ίδιο κώδικα που ελέγχει τις λύσεις στο build.
  *
  * Ό,τι γράφει ο μαθητής και ό,τι έχει λύσει μένει στο localStorage του browser.
+ *
+ * Η εμφάνιση της προόδου (χάρτης, XP, εφέ) είναι στο portal.js. Επικοινωνούμε με
+ * συμβάντα στο document:
+ *   pyex:ready   {widgets}            — φτιάχτηκαν όλα τα κουτιά
+ *   pyex:solved  {widget, fresh}      — λύθηκε μια άσκηση (fresh: μόλις τώρα, όχι
+ *                                       από αποθηκευμένη πρόοδο)
+ *   pyex:python  {status}             — άλλαξε η κατάσταση της Python
+ * και με το window.pyex = {widgets, python, reset()}.
  */
 (function () {
   "use strict";
@@ -88,11 +96,15 @@
     else span.replaceWith(box);
   }
 
-  function solved(w, yes) {
-    w.done = yes;
-    w.box.classList.toggle("is-solved", yes);
-    store("pyex:done:" + w.id, yes ? "1" : null);
-    updateProgress();
+  function emit(name, detail) {
+    document.dispatchEvent(new CustomEvent(name, { detail: detail }));
+  }
+
+  function solved(w, fresh) {
+    w.done = true;
+    w.box.classList.add("is-solved");
+    store("pyex:done:" + w.id, "1");
+    emit("pyex:solved", { widget: w, fresh: fresh });
   }
 
   /* ---------- άσκηση κώδικα ---------- */
@@ -127,7 +139,7 @@
     box.appendChild(result);
     mount(span, box);
 
-    var w = { id: spec.id, box: box, done: false };
+    var w = { id: spec.id, box: box, anchor: run, kind: "code", done: false };
     widgets.push(w);
 
     function fit() {
@@ -204,7 +216,7 @@
       });
     }
 
-    if (recall("pyex:done:" + spec.id)) solved(w, true);
+    if (recall("pyex:done:" + spec.id)) solved(w, false);
   }
 
   /* ---------- «μάντεψε τι θα τυπώσει» ---------- */
@@ -235,7 +247,7 @@
     box.appendChild(msg);
     mount(span, box);
 
-    var w = { id: spec.id, box: box, done: false };
+    var w = { id: spec.id, box: box, anchor: btn, kind: "quiz", done: false };
     widgets.push(w);
     var answers = spec.answers.map(normAnswer);
 
@@ -266,75 +278,39 @@
 
     if (recall("pyex:done:" + spec.id)) {
       input.value = recall("pyquiz:answer:" + spec.id) || "";
-      solved(w, true);
+      solved(w, false);
     }
   }
 
-  /* ---------- πρόοδος ---------- */
+  /* ---------- κατάσταση & εκκίνηση ---------- */
 
-  var progress, pyStatus, floating;
+  var api = { widgets: widgets, python: "", reset: reset };
 
   function setPyStatus(text) {
-    if (pyStatus) pyStatus.textContent = "Python: " + text;
+    api.python = text;
+    emit("pyex:python", { status: text });
   }
 
-  function updateProgress() {
-    if (!progress) return;
-    var done = widgets.filter(function (w) { return w.done; }).length;
-    var all = widgets.length;
-    progress.querySelector(".pyex-progress__count").textContent = done + " / " + all;
-    progress.querySelector(".pyex-progress__fill").style.width = (all ? 100 * done / all : 0) + "%";
-    progress.classList.toggle("is-complete", done === all);
-    floating.textContent = (done === all ? "🏆 " : "🐍 ") + done + " / " + all;
-    floating.classList.toggle("is-complete", done === all);
-  }
-
-  function buildProgress() {
-    progress = el("div", "pyex-progress");
-    progress.innerHTML =
-      '<div class="pyex-progress__top">' +
-        '<span>Πρόοδος: <strong class="pyex-progress__count"></strong> ασκήσεις</span>' +
-        '<span class="pyex-progress__py"></span>' +
-      "</div>" +
-      '<div class="pyex-progress__bar"><div class="pyex-progress__fill"></div></div>' +
-      '<div class="pyex-progress__done">🏆 Τις έλυσες όλες! Είσαι έτοιμος/η για το φυλλάδιο ασκήσεων.</div>' +
-      '<button class="pyex-progress__reset">μηδένισε την πρόοδο</button>';
-    pyStatus = progress.querySelector(".pyex-progress__py");
-    progress.querySelector(".pyex-progress__reset").addEventListener("click", function () {
-      if (!window.confirm("Να σβηστούν οι λυμένες ασκήσεις ΚΑΙ ο κώδικάς σου σε αυτή τη σελίδα;")) return;
-      widgets.forEach(function (w) {
-        store("pyex:done:" + w.id, null);
-        store("pyex:code:" + w.id, null);
-        store("pyquiz:answer:" + w.id, null);
-      });
-      location.reload();
+  // σβήνει λυμένες ασκήσεις ΚΑΙ κώδικα αυτής της σελίδας
+  function reset() {
+    widgets.forEach(function (w) {
+      store("pyex:done:" + w.id, null);
+      store("pyex:code:" + w.id, null);
+      store("pyquiz:answer:" + w.id, null);
     });
-    var h1 = document.querySelector(".md-content article h1");
-    if (h1) h1.after(progress); else document.querySelector(".md-content article").prepend(progress);
-
-    floating = el("a", "pyex-floating");
-    floating.href = "#";
-    floating.title = "Πρόοδος — πάτα για να πας στην κορυφή";
-    floating.addEventListener("click", function (e) {
-      e.preventDefault();
-      progress.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-    document.body.appendChild(floating);
+    location.reload();
   }
-
-  /* ---------- εκκίνηση ---------- */
 
   function init() {
-    var exs = document.querySelectorAll("span.pyex[data-ex]");
-    var qs = document.querySelectorAll("span.pyquiz[data-ex]");
-    if (!exs.length && !qs.length) return;
-    buildProgress();
-    // πρώτα οι quiz/ασκήσεις με τη σειρά που εμφανίζονται στη σελίδα
-    document.querySelectorAll("span.pyex[data-ex], span.pyquiz[data-ex]").forEach(function (s) {
+    var spans = document.querySelectorAll("span.pyex[data-ex], span.pyquiz[data-ex]");
+    if (!spans.length) return;
+    window.pyex = api;
+    spans.forEach(function (s) {
       if (s.classList.contains("pyex")) exercise(s); else quiz(s);
     });
-    updateProgress();
-    if (exs.length) loadPython();  // ξεκινάμε να φορτώνουμε από τώρα, για να μην περιμένουν
+    // ξεκινάμε να φορτώνουμε από τώρα, για να μην περιμένουν στο πρώτο «Τρέξε»
+    if (document.querySelector(".pyex")) loadPython();
+    emit("pyex:ready", { widgets: widgets });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

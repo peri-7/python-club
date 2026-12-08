@@ -41,6 +41,7 @@ docs/                       το περιεχόμενο
 │                           έλεγχο μέσα στη σελίδα (δες παρακάτω). Χωρίς PDF.
 ├── javascripts/pyex.js     τα κουτιά κώδικα/quiz + πρόοδος (Pyodide από CDN)
 ├── javascripts/pyex_runner.py  ο ελεγκτής: τρέχει ΚΑΙ στον browser ΚΑΙ στο build
+├── javascripts/portal.js   η εμφάνιση «παιχνιδιού»: pixel art, χάρτης κόσμων, XP
 └── advanced/               ΚΑΡΤΕΛΑ 2 — ίδια δομή
 hooks/exercises.py          ```exercise / ```quiz → ασκήσεις· ελέγχει τις λύσεις
 hooks/screen_examples.py    χρωματίζει + ελέγχει τα ```screen μπλοκ (κανόνας 7)
@@ -117,6 +118,12 @@ site/                       ΠΑΡΑΓΟΜΕΝΟ. Μην το επεξεργάζ
   Οι αριθμοί ελέγχονται αυστηρά (`8` ≠ `8.0`).
 - Τα μηνύματα λάθους στα ελληνικά είναι στο `docs/javascripts/pyex_runner.py`.
 - Η έκδοση του Pyodide ορίζεται στην αρχή του `pyex.js`.
+- **Κόσμοι (portal):** κάθε `##` ενότητα μιας σελίδας «Βήμα-βήμα» δηλώνεται ως
+  κόσμος: `## Μέρος 1: … { data-world="forest" data-name="Το Δάσος των Τελεστών" }`.
+  Το `data-world` είναι όνομα εικονιδίου από τα `SPRITES` του `portal.js`
+  (forest, tower, chest, key, book, dragon). Η pixel art είναι πλέγματα χαρακτήρων
+  εκεί μέσα. Η γραμματοσειρά pixel (Press Start 2P) **δεν έχει ελληνικά**:
+  χρησιμοποιείται μόνο για αριθμούς/λατινικά (LV, XP, 12/80).
 
 ## Γνωστά σημεία προσοχής
 

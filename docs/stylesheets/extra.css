@@ -2,7 +2,9 @@
    Python Club — χρώματα και τυπογραφία από τα έντυπα φυλλάδια
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&display=swap');
+/* Press Start 2P: γραμματοσειρά pixel, ΜΟΝΟ για αριθμούς/λατινικά στο portal
+   (LV, XP, 12/80) — δεν έχει ελληνικά. */
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Press+Start+2P&display=swap');
 
 :root {
   --pc-ink:    #10294A;
@@ -429,8 +431,7 @@
   font-size: .65rem;
   opacity: .7;
 }
-.md-typeset .pyex__reset,
-.md-typeset .pyex-progress__reset {
+.md-typeset .pyex__reset {
   margin-left: auto;
   background: none;
   border: none;
@@ -495,68 +496,454 @@
   margin-top: .4rem;
 }
 
-/* πρόοδος: κουτί κάτω από τον τίτλο + σήμα κάτω δεξιά */
-.md-typeset .pyex-progress {
-  display: flex;
-  flex-direction: column;
-  gap: .4rem;
-  margin: 0 0 1.5rem;
-  padding: .7rem .9rem;
-  border: 1.4px solid var(--pc-border);
-  border-radius: 12px;
-  background: var(--pc-surface);
-  font-size: .72rem;
-}
-.md-typeset .pyex-progress__top {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .5rem;
-}
-.md-typeset .pyex-progress__py {
-  opacity: .75;
-}
-.md-typeset .pyex-progress__bar {
-  height: .55rem;
-  border-radius: 1rem;
-  background: var(--pc-border);
-  overflow: hidden;
-}
-.md-typeset .pyex-progress__fill {
-  height: 100%;
-  width: 0;
-  border-radius: 1rem;
-  background: linear-gradient(90deg, var(--pc-blue), var(--pc-ok));
-  transition: width .4s ease;
-}
-.md-typeset .pyex-progress__done {
-  display: none;
-  font-weight: 700;
-  color: var(--pc-ok);
-}
-.md-typeset .pyex-progress.is-complete .pyex-progress__done {
-  display: block;
-}
-.md-typeset .pyex-progress__reset {
-  align-self: flex-end;
-  margin: 0;
+/* ==========================================================================
+   Portal: οι σελίδες «Βήμα-βήμα» σαν παιχνίδι με pixel art.
+   Τα στοιχεία τα φτιάχνει το docs/javascripts/portal.js (body.pc-portal).
+   ========================================================================== */
+:root {
+  --pc-pixel: "Press Start 2P", monospace;
+  --pc-night-1: #0B1026;
+  --pc-night-2: #1E2A5E;
+  --pc-night-3: #43307A;
+  --pc-magic:   #8B5CF6;
+  --pc-gold:    #F2B807;
 }
 
-.pyex-floating {
+.pc-sprite {
+  display: block;
+  image-rendering: pixelated;
+  overflow: visible;
+}
+
+/* ---------- κίνηση στα sprites ---------- */
+.pc-tongue { animation: pc-blink 2.2s steps(1) infinite; }
+.pc-flame  { animation: pc-flicker .35s steps(1) infinite; }
+.pc-glint  { animation: pc-glint 1.6s steps(1) infinite; }
+
+@keyframes pc-blink   { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@keyframes pc-flicker { 0% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes pc-glint   { 0%, 70% { fill: #FFE680; } 71%, 100% { fill: #FFFFFF; } }
+@keyframes pc-bob     { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* η σπείρα της πύλης: 3 «χέρια» με διαφορά φάσης = περιστροφή */
+.pc-sw0, .pc-sw1, .pc-sw2 { animation: pc-swirl 1.2s steps(1) infinite; }
+.pc-sw1 { animation-delay: -.4s; }
+.pc-sw2 { animation-delay: -.8s; }
+@keyframes pc-swirl {
+  0%      { fill: #8B5CF6; }
+  33.3%   { fill: #7FDBFF; }
+  66.6%   { fill: #3B1F8F; }
+}
+@keyframes pc-swirl-gold {
+  0%      { fill: #F9D649; }
+  33.3%   { fill: #FFF3A6; }
+  66.6%   { fill: #D9A514; }
+}
+
+/* ---------- σκηνή ---------- */
+.md-typeset .pc-hero {
+  position: relative;
+  height: 15rem;
+  margin: 0 0 1.2rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--pc-night-1) 0%, var(--pc-night-2) 55%, var(--pc-night-3) 100%);
+  box-shadow: 0 0 0 3px #0B1026, 6px 6px 0 3px rgba(11, 16, 38, .25);
+}
+.pc-hero__sky { position: absolute; inset: 0; }
+.pc-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #FFFFFF;
+  animation: pc-twinkle 4s steps(1) infinite;
+}
+.pc-star--big {
+  width: 3px;
+  height: 3px;
+  box-shadow: 3px 0 #C9D7FF, -3px 0 #C9D7FF, 0 3px #C9D7FF, 0 -3px #C9D7FF;
+}
+@keyframes pc-twinkle { 0%, 80% { opacity: 1; } 81%, 100% { opacity: .2; } }
+
+.pc-hero__moon {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.6rem;
+  filter: drop-shadow(0 0 10px rgba(255, 244, 214, .5));
+}
+
+.pc-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 7rem;
+}
+.pc-hill0 { fill: #2A2F63; }
+.pc-hill1 { fill: #161B3D; }
+
+.pc-hero__stage {
+  position: absolute;
+  left: 50%;
+  bottom: .6rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.pc-hero__portal {
+  filter: drop-shadow(0 0 14px rgba(139, 92, 246, .8));
+}
+.pc-hero__snake .pc-sprite {
+  animation: pc-bob 1s steps(1) infinite;
+}
+.pc-hero__torch {
+  margin-bottom: .2rem;
+  filter: drop-shadow(0 0 8px rgba(255, 159, 28, .8));
+}
+.pc-all-done .pc-hero__portal .pc-sw0,
+.pc-all-done .pc-hero__portal .pc-sw1,
+.pc-all-done .pc-hero__portal .pc-sw2 { animation-name: pc-swirl-gold; }
+
+/* HUD */
+.md-typeset .pc-hud {
+  position: absolute;
+  top: .8rem;
+  left: .8rem;
+  min-width: 12rem;
+  padding: .55rem .7rem;
+  background: rgba(11, 16, 38, .78);
+  box-shadow: 0 0 0 2px #FFFFFF33;
+  color: #FFFFFF;
+  font-family: var(--pc-pixel);
+  font-size: .5rem;
+  line-height: 1.6;
+}
+.pc-hud__row {
+  display: flex;
+  gap: .9rem;
+  align-items: baseline;
+}
+.pc-hud__lv b { color: var(--pc-gold); font-size: .75rem; }
+.pc-hud__xp b { color: #7FDBFF; }
+.pc-hud__bar {
+  height: 8px;
+  margin: .4rem 0 .3rem;
+  background: #2A2F63;
+  box-shadow: 0 0 0 2px #0B1026;
+}
+.pc-hud__bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(90deg, var(--pc-gold) 0 6px, #FFD84D 6px 8px);
+  transition: width .5s steps(8);
+}
+.pc-hud__py {
+  font-family: "Nunito", sans-serif;
+  font-size: .6rem;
+  opacity: .75;
+}
+
+/* ---------- χάρτης κόσμων ---------- */
+.md-typeset .pc-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.8rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 .4rem;
+}
+.md-typeset a.pc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.6rem .5rem .7rem;
+  text-align: center;
+  color: var(--md-default-fg-color);
+  background: var(--pc-surface);
+  border: 2px solid var(--pc-border);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 var(--pc-border);
+  transition: transform .15s steps(2), box-shadow .15s steps(2);
+}
+.md-typeset a.pc-card:hover,
+.md-typeset a.pc-card:focus {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--pc-magic);
+  border-color: var(--pc-magic);
+}
+.pc-card__art {
+  position: relative;
+  margin-bottom: .4rem;
+}
+.pc-card__art .pc-portal {
+  filter: grayscale(.85) opacity(.6);
+}
+.pc-card.is-started .pc-card__art .pc-portal {
+  filter: drop-shadow(0 0 6px rgba(139, 92, 246, .7));
+}
+.pc-card.is-complete .pc-card__art .pc-portal {
+  filter: drop-shadow(0 0 8px rgba(242, 184, 7, .9));
+}
+.pc-card.is-complete .pc-sw0,
+.pc-card.is-complete .pc-sw1,
+.pc-card.is-complete .pc-sw2 { animation-name: pc-swirl-gold; }
+.pc-card:not(.is-started) .pc-sw0,
+.pc-card:not(.is-started) .pc-sw1,
+.pc-card:not(.is-started) .pc-sw2 { animation-play-state: paused; }
+
+.pc-card__icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45));
+}
+.pc-card__marker {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: -1.45rem;
+  transform: translateX(-50%);
+}
+.pc-card.is-current .pc-card__marker { display: block; }
+.pc-card.is-current .pc-card__marker .pc-sprite { animation: pc-bob .8s steps(1) infinite; }
+.pc-card.is-current {
+  border-color: var(--pc-magic);
+}
+.pc-card__num {
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .55rem;
+  color: var(--pc-magic);
+  letter-spacing: .05em;
+}
+.pc-card__name {
+  margin-top: .25rem;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .66rem;
+  line-height: 1.3;
+  color: var(--pc-heading);
+}
+.pc-card__title {
+  margin-top: .15rem;
+  font-size: .58rem;
+  line-height: 1.3;
+  opacity: .7;
+}
+.pc-card__bar {
+  width: 85%;
+  height: 6px;
+  margin-top: auto;
+  background: var(--pc-border);
+  box-shadow: 0 0 0 1px var(--pc-border);
+}
+.pc-card__title { margin-bottom: .5rem; }
+.pc-card__bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--pc-magic);
+  transition: width .4s steps(6);
+}
+.pc-card.is-complete .pc-card__bar i { background: var(--pc-gold); }
+.pc-card__count {
+  margin-top: .35rem;
+  font-family: var(--pc-pixel);
+  font-size: .45rem;
+}
+.pc-card.is-complete .pc-card__count::before { content: "✔ "; color: var(--pc-ok); font-family: "Nunito", sans-serif; font-size: 1.3em; }
+
+.md-typeset .pc-reset {
+  display: block;
+  margin: .2rem 0 1.5rem auto;
+  background: none;
+  border: none;
+  color: var(--md-typeset-a-color);
+  font-size: .62rem;
+  cursor: pointer;
+  text-decoration: underline;
+  opacity: .8;
+}
+
+/* ---------- banner κάθε κόσμου ---------- */
+.md-typeset .pc-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 3rem 0 0;
+  padding: .7rem 1rem;
+  scroll-margin-top: 5rem;
+  color: #FFFFFF;
+  background:
+    linear-gradient(90deg, rgba(139, 92, 246, .35), transparent 60%),
+    linear-gradient(180deg, var(--pc-night-2), var(--pc-night-1));
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px #0B1026, 5px 5px 0 3px rgba(11, 16, 38, .2);
+}
+.md-typeset .pc-banner + h2 { margin-top: 1.2rem; }
+.pc-banner__torch { filter: drop-shadow(0 0 6px rgba(255, 159, 28, .8)); }
+.pc-banner__torch:last-child { margin-left: .2rem; }
+.pc-banner__icon { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .25)); }
+.pc-banner__text { flex: 1; }
+.pc-banner__num {
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .6rem;
+  letter-spacing: .12em;
+  color: #C4B5FD;
+}
+.pc-banner__name {
+  margin-top: .3rem;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .95rem;
+}
+.pc-banner__count {
+  padding: .35rem .5rem;
+  font-family: var(--pc-pixel);
+  font-size: .5rem;
+  background: rgba(0, 0, 0, .35);
+  box-shadow: 0 0 0 2px #FFFFFF33;
+}
+.md-typeset .pc-banner.is-complete {
+  box-shadow: 0 0 0 3px var(--pc-gold), 5px 5px 0 3px rgba(242, 184, 7, .3);
+}
+.pc-banner.is-complete .pc-banner__count { color: var(--pc-gold); }
+
+/* ---------- οι ασκήσεις ως «αποστολές» ---------- */
+.pc-portal .md-typeset .admonition.example {
+  border-color: var(--pc-border);
+  border-left-color: var(--pc-magic);
+}
+.pc-portal .md-typeset .admonition.example > .admonition-title {
+  background: rgba(139, 92, 246, .1);
+}
+.pc-portal .md-typeset .admonition.example > .admonition-title::before {
+  background-color: var(--pc-magic);
+}
+.pc-portal .md-typeset .admonition.example.is-quest-done {
+  border-left-color: var(--pc-gold);
+}
+.pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title {
+  background: rgba(242, 184, 7, .16);
+}
+.pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title::before {
+  background-color: var(--pc-gold);
+}
+.pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title::after {
+  content: "+10 XP";
+  float: right;
+  font-family: var(--pc-pixel);
+  font-size: .45rem;
+  line-height: 2.2;
+  color: #B7860B;
+}
+[data-md-color-scheme="slate"] .pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title::after {
+  color: var(--pc-gold);
+}
+
+/* ---------- εφέ ---------- */
+.pc-particle {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: pc-fly .9s cubic-bezier(.2, .7, .4, 1) forwards;
+}
+@keyframes pc-fly {
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; }
+}
+.pc-xp-float {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-family: var(--pc-pixel);
+  font-size: .8rem;
+  color: var(--pc-gold);
+  text-shadow: 2px 2px 0 #0B1026, -2px 0 0 #0B1026, 0 -2px 0 #0B1026;
+  animation: pc-rise 1.3s steps(12) forwards;
+}
+@keyframes pc-rise {
+  to { transform: translate(-50%, -260%); opacity: 0; }
+}
+
+.pc-toast {
+  position: fixed;
+  z-index: 11;
+  left: 50%;
+  top: 5.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: calc(100vw - 2rem);
+  padding: .8rem 1.1rem;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, var(--pc-night-2), var(--pc-night-1));
+  box-shadow: 0 0 0 3px var(--pc-gold), 6px 6px 0 3px rgba(0, 0, 0, .3);
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: pc-drop .45s steps(5) both;
+}
+.pc-toast.is-leaving { animation: pc-lift .4s steps(4) forwards; }
+@keyframes pc-drop { from { transform: translate(-50%, -150%); opacity: 0; } }
+@keyframes pc-lift { to   { transform: translate(-50%, -150%); opacity: 0; } }
+.pc-toast__art .pc-sprite { animation: pc-bob .6s steps(1) infinite; }
+.pc-toast__title {
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .85rem;
+  line-height: 1.4;
+  color: var(--pc-gold);
+}
+.pc-toast__text {
+  margin-top: .2rem;
+  font-size: .72rem;
+}
+.pc-toast--big { top: 40%; padding: 1.3rem 1.6rem; }
+.pc-toast--big .pc-toast__title { font-size: 1.05rem; }
+
+.pc-floating {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
   z-index: 3;
-  padding: .4rem .8rem;
-  border-radius: 2rem;
-  background: var(--pc-navy);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem .7rem;
+  background: var(--pc-night-1);
+  box-shadow: 0 0 0 3px var(--pc-magic), 4px 4px 0 3px rgba(0, 0, 0, .25);
   color: #FFFFFF !important;
-  font-family: "Comfortaa", "Nunito", sans-serif;
-  font-weight: 700;
-  font-size: .75rem;
-  box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .25);
-  text-decoration: none;
+  font-family: var(--pc-pixel);
+  font-size: .55rem;
 }
-.pyex-floating.is-complete {
-  background: var(--pc-ok);
+.pc-floating b { font-weight: 400; }
+.pc-floating.is-complete { box-shadow: 0 0 0 3px var(--pc-gold), 4px 4px 0 3px rgba(0, 0, 0, .25); }
+
+/* κινητό / μισή οθόνη */
+@media screen and (max-width: 44em) {
+  .md-typeset .pc-hero { height: 13rem; }
+  .pc-hero__stage { transform: translateX(-50%) scale(.75); transform-origin: bottom center; }
+  .pc-hero__moon { display: none; }
+  .md-typeset .pc-banner { gap: .6rem; }
+  .pc-banner__torch { display: none; }
+}
+
+/* όποιος έχει ζητήσει λιγότερη κίνηση στο λειτουργικό του: τίποτα δεν κουνιέται */
+@media (prefers-reduced-motion: reduce) {
+  .pc-sprite, .pc-sprite *, .pc-star, .pc-toast, .pc-hud__bar i, .pc-card__bar i, .md-typeset a.pc-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* σύμβολα που δεν έχει η γραμματοσειρά pixel (★ ✔) */
+.pc-glyph {
+  font-family: "Nunito", sans-serif;
+  font-size: 1.4em;
+  line-height: 0;
+  vertical-align: -.1em;
 }
