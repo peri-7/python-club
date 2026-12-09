@@ -372,6 +372,7 @@ def draw():
 
     ```game
     id: dragon-10
+    continue: dragon-09
     code: |
       ___
           clear("γαλάζιο")

@@ -158,13 +158,51 @@ def apply_patch(text, patch):
             elif score == best_score and dist == best_dist:
                 tie = True
         if best < 0 or tie or (not old and best_score == 0):
-            if not (aligned and fits(h["at"] + shift)):
+            best = _locate(u, h, cur, shift, aligned)
+            if best is None:
                 return None
-            best = h["at"] + shift
-        u[best:best + len(old)] = h["new"]
-        cur = best + len(h["new"])
-        shift += len(h["new"]) - len(old)
+        new = _keep_mine(u[best:best + len(old)], old, h["new"])
+        u[best:best + len(old)] = new
+        cur = best + len(new)
+        shift += len(new) - len(old)
     return "\n".join(u)
+
+
+def _locate(u, h, cur, shift, aligned):
+    """Ο μαθητής άλλαξε γραμμές μέσα στην αλλαγή (π.χ. ένα χρώμα): τη βρίσκουμε
+    από τις γύρω γραμμές (πρέπει να ταιριάζουν ΟΛΕΣ, σε μία μόνο θέση), ή, αν
+    έχει όσες γραμμές είχε η λύση, από τη θέση της."""
+    norm = str.rstrip
+    old, before, after = h["old"], h["before"], h["after"]
+    if before or after:
+        found = [p for p in range(cur, len(u) - len(old) + 1)
+                 if p >= len(before)
+                 and p + len(old) + len(after) <= len(u)
+                 and all(norm(u[p - len(before) + k]) == norm(x) for k, x in enumerate(before))
+                 and all(norm(u[p + len(old) + k]) == norm(x) for k, x in enumerate(after))]
+        if len(found) == 1:
+            return found[0]
+    p = h["at"] + shift
+    if aligned and cur <= p <= len(u) - len(old):
+        return p
+    return None
+
+
+def _keep_mine(mine, old, new):
+    """Οι νέες γραμμές, αλλά όσες είναι ίδιες με μια παλιά (εκτός από την εσοχή,
+    π.χ. μπήκαν μέσα σε μια def) παίρνουν τη γραμμή ΤΟΥ ΜΑΘΗΤΗ, με τη νέα εσοχή."""
+    out, j = [], 0
+    for line in new:
+        s = line.strip()
+        k = j
+        while s and k < len(old) and old[k].strip() != s:
+            k += 1
+        if s and k < len(old) and k < len(mine):
+            out.append(line[:len(line) - len(line.lstrip())] + mine[k].strip())
+            j = k + 1
+        else:
+            out.append(line)
+    return out
 
 
 def _data(obj):

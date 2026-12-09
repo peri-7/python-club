@@ -484,14 +484,55 @@
         }
       }
       if (best < 0 || tie || (!old.length && bestScore === 0)) {
-        if (!(aligned && fits(h.at + shift))) return null;
-        best = h.at + shift;
+        best = locate(u, h, cur, shift, aligned);
+        if (best == null) return null;
       }
-      Array.prototype.splice.apply(u, [best, old.length].concat(h.new));
-      cur = best + h.new.length;
-      shift += h.new.length - old.length;
+      var neu = keepMine(u.slice(best, best + old.length), old, h.new);
+      Array.prototype.splice.apply(u, [best, old.length].concat(neu));
+      cur = best + neu.length;
+      shift += neu.length - old.length;
     }
     return u.join("\n");
+  }
+
+  // Ο μαθητής άλλαξε γραμμές μέσα στην αλλαγή (π.χ. ένα χρώμα): τη βρίσκουμε από
+  // τις γύρω γραμμές (πρέπει να ταιριάζουν ΟΛΕΣ, σε μία μόνο θέση), ή, αν έχει όσες
+  // γραμμές είχε η λύση, από τη θέση της. (= _locate του hooks/exercises.py)
+  function locate(u, h, cur, shift, aligned) {
+    var norm = function (x) { return x.replace(/\s+$/, ""); };
+    var old = h.old, before = h.before, after = h.after, k;
+    if (before.length || after.length) {
+      var found = [];
+      for (var p = cur; p <= u.length - old.length; p++) {
+        if (p < before.length || p + old.length + after.length > u.length) continue;
+        var ok = true;
+        for (k = 0; ok && k < before.length; k++) ok = norm(u[p - before.length + k]) === norm(before[k]);
+        for (k = 0; ok && k < after.length; k++) ok = norm(u[p + old.length + k]) === norm(after[k]);
+        if (ok) found.push(p);
+      }
+      if (found.length === 1) return found[0];
+    }
+    var q = h.at + shift;
+    if (aligned && cur <= q && q <= u.length - old.length) return q;
+    return null;
+  }
+
+  // Οι νέες γραμμές, αλλά όσες είναι ίδιες με μια παλιά (εκτός από την εσοχή, π.χ.
+  // μπήκαν μέσα σε μια def) παίρνουν τη γραμμή ΤΟΥ ΜΑΘΗΤΗ, με τη νέα εσοχή.
+  // (= _keep_mine του hooks/exercises.py)
+  function keepMine(mine, old, neu) {
+    var out = [], j = 0;
+    neu.forEach(function (line) {
+      var s = line.trim(), k = j;
+      while (s && k < old.length && old[k].trim() !== s) k++;
+      if (s && k < old.length && k < mine.length) {
+        out.push(line.match(/^\s*/)[0] + mine[k].trim());
+        j = k + 1;
+      } else {
+        out.push(line);
+      }
+    });
+    return out;
   }
 
   var live = null;  // το παιχνίδι που τρέχει τώρα (ένα τη φορά σε όλη τη σελίδα)
@@ -647,6 +688,8 @@
       if (!spec.patch || recall("pyex:code:" + spec.id) != null ||
           recall("pyex:nocarry:" + spec.id)) return;
       var base = recall("pyex:pass:" + spec.prev);
+      // λύθηκε πριν υπάρξει το «pass»: παίρνουμε ό,τι έγραψε τελευταίο εκεί
+      if (base == null && recall("pyex:done:" + spec.prev)) base = recall("pyex:code:" + spec.prev);
       var mine = base != null ? applyPatch(base, spec.patch) : null;
       code.value = mine != null ? mine : spec.code;
       note.hidden = mine == null || mine === spec.code;
