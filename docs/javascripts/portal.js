@@ -599,6 +599,12 @@
       view.appendChild(how);
     }
 
+    var links = el("div", "pc-links");
+    var carry = el("button", "pc-btn pc-links__save", "💾 Πάρε την πρόοδό σου σε άλλον υπολογιστή");
+    carry.addEventListener("click", progressDialog);
+    links.appendChild(carry);
+    view.appendChild(links);
+
     var reset = el("button", "pc-link", "μηδένισε την πρόοδο");
     reset.addEventListener("click", function () {
       if (window.confirm("Να σβηστούν οι λυμένες ασκήσεις ΚΑΙ ο κώδικάς σου σε αυτή τη σελίδα;")) {
@@ -729,6 +735,8 @@
     save();
 
     var sl = wd.slides[s];
+    // τα παιχνίδια φέρνουν τον κώδικα του μαθητή από το προηγούμενο βήμα (pyex.js)
+    sl.el.querySelectorAll(".pyplay").forEach(function (b) { if (b.pyexPrepare) b.pyexPrepare(); });
     sl.el.classList.remove("pc-off", "pc-enter", "pc-enter--back");
     if (!reduceMotion) {
       void sl.el.offsetWidth;  // ξαναξεκινάει το animation
@@ -887,6 +895,132 @@
   }
 
   /* ======================================================================
+     Μεταφορά προόδου σε άλλον υπολογιστή. Η πρόοδος μένει στο localStorage
+     ΑΥΤΟΥ του browser. Εδώ τη «συσκευάζουμε» σε έναν κωδικό (κείμενο):
+       PYCLUB1.<base64 από συμπιεσμένο JSON>
+     που τον παίρνουν μαζί τους ως αρχείο ή με αντιγραφή-επικόλληση.
+     ====================================================================== */
+
+  var PACK = "PYCLUB1.", PLAIN = "PYCLUB0.";
+
+  function toB64(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function fromB64(text) {
+    return Uint8Array.from(atob(text), function (c) { return c.charCodeAt(0); });
+  }
+  function squeeze(bytes, how) {
+    var stream = new Blob([bytes]).stream().pipeThrough(
+      how === "pack" ? new CompressionStream("deflate-raw") : new DecompressionStream("deflate-raw"));
+    return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+
+  function exportCode() {
+    var json = JSON.stringify({
+      v: 1, page: location.pathname, title: document.title,
+      data: window.pyex.snapshot(), game: memory,
+    });
+    var bytes = new TextEncoder().encode(json);
+    if (!window.CompressionStream) return Promise.resolve(PLAIN + toB64(bytes));
+    return squeeze(bytes, "pack").then(function (z) { return PACK + toB64(z); });
+  }
+
+  function importCode(text) {
+    text = text.replace(/\s+/g, "");
+    var packed = text.indexOf(PACK) === 0;
+    if (!packed && text.indexOf(PLAIN) !== 0) return Promise.reject(new Error("bad"));
+    var bytes = fromB64(text.slice(PACK.length));
+    return (packed ? squeeze(bytes, "unpack") : Promise.resolve(bytes)).then(function (b) {
+      return JSON.parse(new TextDecoder().decode(b));
+    });
+  }
+
+  function progressDialog() {
+    var old = document.querySelector(".pc-dialog");
+    if (old) old.remove();
+    var d = el("dialog", "pc-dialog md-typeset");
+    d.innerHTML =
+      '<h2>Η πρόοδός σου</h2>' +
+      '<p>Η πρόοδος (λυμένες ασκήσεις και ο κώδικάς σου) μένει <b>μόνο σε αυτόν τον ' +
+      'browser</b>. Για να συνεχίσεις σε άλλον υπολογιστή:</p>' +
+      '<h3>1. Εδώ: πάρ\' την μαζί σου</h3>' +
+      '<div class="pc-dialog__row">' +
+      '<button class="md-button md-button--primary" data-act="file">⬇ Κατέβασε αρχείο</button>' +
+      '<button class="md-button" data-act="copy">📋 Αντίγραψε κωδικό</button></div>' +
+      '<p class="pc-dialog__small">Στείλε το αρχείο (ή τον κωδικό) στον εαυτό σου με ' +
+      'email, ή βάλ\' το σε ένα USB.</p>' +
+      '<h3>2. Στον άλλον υπολογιστή: φέρ\' την εδώ</h3>' +
+      '<div class="pc-dialog__row">' +
+      '<label class="md-button md-button--primary">📂 Άνοιξε αρχείο' +
+      '<input type="file" accept=".txt,text/plain" hidden></label></div>' +
+      '<textarea rows="3" placeholder="…ή επικόλλησε εδώ τον κωδικό (ξεκινάει με PYCLUB)"></textarea>' +
+      '<div class="pc-dialog__row"><button class="md-button" data-act="load">Φόρτωσε τον κωδικό</button></div>' +
+      '<p class="pc-dialog__msg" role="status"></p>' +
+      '<button class="pc-dialog__close" data-act="close" title="Κλείσιμο">✕</button>';
+    document.body.appendChild(d);
+    var msg = d.querySelector(".pc-dialog__msg");
+    var box = d.querySelector("textarea");
+    function tell(text, ok) {
+      msg.textContent = text;
+      msg.className = "pc-dialog__msg " + (ok ? "is-ok" : "is-bad");
+    }
+
+    function load(text) {
+      importCode(text).then(function (obj) {
+        if (obj.page !== location.pathname) {
+          tell("Αυτός ο κωδικός είναι για άλλη σελίδα: «" + obj.title + "». Άνοιξε εκείνη τη σελίδα και φόρτωσέ τον εκεί.");
+          return;
+        }
+        if (!window.confirm("Να φορτωθεί η πρόοδος; Ό,τι έχεις κάνει σε αυτόν τον υπολογιστή στις ίδιες ασκήσεις θα αντικατασταθεί.")) return;
+        var n = window.pyex.restore(obj.data || {});
+        if (obj.game) { memory = obj.game; memory.at = memory.at || {}; save(); }
+        tell("Έτοιμο! Φορτώθηκαν " + n + " αποθηκευμένα κομμάτια. Η σελίδα ξαναφορτώνει…", true);
+        setTimeout(function () { location.reload(); }, 900);
+      }).catch(function () {
+        tell("Αυτό δεν μοιάζει με κωδικό προόδου. Αντέγραψέ τον ολόκληρο (ξεκινάει με PYCLUB).");
+      });
+    }
+
+    d.addEventListener("click", function (e) {
+      var act = e.target.dataset && e.target.dataset.act;
+      if (e.target === d || act === "close") { d.close(); d.remove(); return; }
+      if (act === "file") {
+        exportCode().then(function (code) {
+          var a = el("a");
+          a.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+          a.download = "πρόοδος-" + location.pathname.split("/").filter(Boolean).pop() + ".txt";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          tell("Το αρχείο κατέβηκε (κοίτα στα «Λήψεις»).", true);
+        });
+      } else if (act === "copy") {
+        exportCode().then(function (code) {
+          box.value = code;
+          box.select();
+          return navigator.clipboard.writeText(code).then(function () {
+            tell("Ο κωδικός αντιγράφηκε! Επικόλλησέ τον κάπου (π.χ. σε ένα email προς τον εαυτό σου).", true);
+          });
+        }).catch(function () {
+          tell("Δεν μπόρεσα να τον αντιγράψω μόνος μου: είναι επιλεγμένος στο κουτί, πάτα Ctrl + C.", true);
+        });
+      } else if (act === "load") {
+        if (!box.value.trim()) { tell("Επικόλλησε πρώτα τον κωδικό στο κουτί."); return; }
+        load(box.value);
+      }
+    });
+    d.querySelector("input[type=file]").addEventListener("change", function (e) {
+      var f = e.target.files[0];
+      if (f) f.text().then(load);
+    });
+    d.showModal();
+  }
+
+  /* ======================================================================
      Πληκτρολόγιο: ← → Enter Esc. Δεν αφήνουμε τα πλήκτρα του Material
      (n/p = άλλη σελίδα, s = αναζήτηση) να μας βγάλουν από το παιχνίδι.
      ====================================================================== */
@@ -896,6 +1030,7 @@
   }
 
   function keys(e) {
+    if (e.target && e.target.closest && e.target.closest(".pc-dialog")) return;
     // πάνω στον καμβά ενός παιχνιδιού: τα πλήκτρα είναι του παιχνιδιού (pyex.js)
     if (e.target && e.target.classList && e.target.classList.contains("pyplay__canvas")) return;
     if (editable(e.target)) {

@@ -98,6 +98,26 @@
     try { return localStorage.getItem(key); } catch (e) { return null; }
   }
 
+  // Τα κλειδιά του localStorage για κάθε άσκηση (το id μπαίνει στο τέλος):
+  //   done = λύθηκε, code = ό,τι έγραψε, answer = η απάντηση του quiz,
+  //   pass = ο τελευταίος κώδικας που πέρασε τον έλεγχο (για το «συνέχισε»),
+  //   nocarry = πάτησε «από την αρχή»: μην ξαναφέρεις τον κώδικα του προηγούμενου
+  var KEYS = ["pyex:done:", "pyex:code:", "pyquiz:answer:", "pyex:pass:", "pyex:nocarry:"];
+
+  // Παλιά, το id μιας άσκησης ήταν ένα hash του περιεχομένου της (legacy). Αν
+  // βρούμε πρόοδο με το παλιό id, τη μεταφέρουμε στο νέο, μία φορά.
+  function load(span) {
+    var spec = decode(span.dataset.ex);
+    if (spec.legacy && spec.legacy !== spec.id &&
+        KEYS.every(function (k) { return recall(k + spec.id) == null; })) {
+      KEYS.forEach(function (k) {
+        var v = recall(k + spec.legacy);
+        if (v != null) { store(k + spec.id, v); store(k + spec.legacy, null); }
+      });
+    }
+    return spec;
+  }
+
   // αντικαθιστά το <p> που περιέχει μόνο το placeholder
   function mount(span, box) {
     var p = span.parentElement;
@@ -119,7 +139,7 @@
   /* ---------- άσκηση κώδικα ---------- */
 
   function exercise(span) {
-    var spec = decode(span.dataset.ex);
+    var spec = load(span);
     var box = el("div", "pyex");
     var head = el("div", "pyex__head");
     head.appendChild(el("span", "pyex__label", "Ο κώδικάς σου"));
@@ -237,7 +257,7 @@
   }
 
   function quiz(span) {
-    var spec = decode(span.dataset.ex);
+    var spec = load(span);
     var box = el("div", "pyquiz");
     var label = el("label", "pyquiz__ask", spec.ask);
     var input = el("input", "pyquiz__input");
@@ -428,6 +448,52 @@
     ctx.restore();
   }
 
+  /* «Συνέχισε τον δικό σου κώδικα»: το hook δίνει ένα μπάλωμα από τη λύση του
+   * προηγούμενου βήματος στον αρχικό κώδικα αυτού. Το εφαρμόζουμε στον κώδικα του
+   * μαθητή (αυτόν που πέρασε τον έλεγχο), ώστε να κρατήσει τις δικές του αλλαγές.
+   * ΙΔΙΟΣ αλγόριθμος με το apply_patch() του hooks/exercises.py. null = δεν ταιριάζει.
+   */
+  function applyPatch(text, patch) {
+    var u = text.replace(/\s+$/, "").split("\n");
+    var norm = function (x) { return x.replace(/\s+$/, ""); };
+    var aligned = u.length === patch.n;
+    var cur = 0, shift = 0;
+    for (var i = 0; i < patch.hunks.length; i++) {
+      var h = patch.hunks[i], old = h.old;
+      var fits = function (p) {
+        if (p < 0 || p > u.length - old.length) return false;
+        for (var k = 0; k < old.length; k++) if (norm(u[p + k]) !== norm(old[k])) return false;
+        return true;
+      };
+      var best = -1, bestScore = -1, bestDist = 0, tie = false;
+      for (var p = cur; p <= u.length - old.length; p++) {
+        if (!fits(p)) continue;
+        var score = 0, k;
+        for (k = 1; k <= h.before.length; k++) {
+          if (p - k >= 0 && norm(u[p - k]) === norm(h.before[h.before.length - k])) score++;
+        }
+        for (k = 0; k < h.after.length; k++) {
+          var q = p + old.length + k;
+          if (q < u.length && norm(u[q]) === norm(h.after[k])) score++;
+        }
+        var dist = Math.abs(p - (h.at + shift));
+        if (score > bestScore || (score === bestScore && dist < bestDist)) {
+          best = p; bestScore = score; bestDist = dist; tie = false;
+        } else if (score === bestScore && dist === bestDist) {
+          tie = true;
+        }
+      }
+      if (best < 0 || tie || (!old.length && bestScore === 0)) {
+        if (!(aligned && fits(h.at + shift))) return null;
+        best = h.at + shift;
+      }
+      Array.prototype.splice.apply(u, [best, old.length].concat(h.new));
+      cur = best + h.new.length;
+      shift += h.new.length - old.length;
+    }
+    return u.join("\n");
+  }
+
   var live = null;  // το παιχνίδι που τρέχει τώρα (ένα τη φορά σε όλη τη σελίδα)
 
   function stopGame() {
@@ -440,7 +506,7 @@
   }
 
   function game(span) {
-    var spec = decode(span.dataset.ex);
+    var spec = load(span);
     var free = spec.free;
     var box = el("div", free ? "pyplay pyplay--free" : "pyex pyplay");
     var head = el("div", "pyex__head");
@@ -497,7 +563,12 @@
 
     grid.appendChild(left);
     grid.appendChild(stage);
+    var note = el("div", "pyplay__note",
+      "✨ Συνεχίζεις τον δικό σου κώδικα από το προηγούμενο βήμα, με τις αλλαγές σου. " +
+      "(Το «↺ από την αρχή» φέρνει τον κώδικα της άσκησης.)");
+    note.hidden = true;
     box.appendChild(head);
+    box.appendChild(note);
     box.appendChild(grid);
     mount(span, box);
 
@@ -561,11 +632,28 @@
       if (live && live.w === w) stopGame();
       code.value = spec.code;
       code.dispatchEvent(new Event("input"));
+      if (spec.patch) store("pyex:nocarry:" + spec.id, "1");
+      note.hidden = true;
       result.hidden = true;
       idle();
       code.focus();
     });
     run.addEventListener("click", go);
+
+    // Φέρνει τον κώδικα του μαθητή από το προηγούμενο βήμα, αν δεν έχει γράψει
+    // ακόμα τίποτα εδώ. Το καλεί το portal.js κάθε φορά που ανοίγει η οθόνη (ο
+    // μαθητής μπορεί μόλις να έλυσε το προηγούμενο βήμα).
+    function prepare() {
+      if (!spec.patch || recall("pyex:code:" + spec.id) != null ||
+          recall("pyex:nocarry:" + spec.id)) return;
+      var base = recall("pyex:pass:" + spec.prev);
+      var mine = base != null ? applyPatch(base, spec.patch) : null;
+      code.value = mine != null ? mine : spec.code;
+      note.hidden = mine == null || mine === spec.code;
+      fit();
+    }
+    box.pyexPrepare = prepare;
+    prepare();
 
     gridBtn.addEventListener("click", function () {
       showGrid = !showGrid;
@@ -674,6 +762,7 @@
             if (res.ok) {
               show(true, CHEERS[Math.floor(Math.random() * CHEERS.length)] +
                    " Παίξε λίγο με το παιχνίδι σου και μετά πάτα «Συνέχεια».");
+              store("pyex:pass:" + spec.id, code.value);
               solved(w, true);
             } else {
               show(false, res.message);
@@ -707,7 +796,31 @@
 
   /* ---------- κατάσταση & εκκίνηση ---------- */
 
-  var api = { widgets: widgets, python: "", reset: reset };
+  var api = { widgets: widgets, python: "", reset: reset, snapshot: snapshot, restore: restore };
+
+  // όλη η πρόοδος αυτής της σελίδας, για να μεταφερθεί σε άλλον υπολογιστή (portal.js)
+  function snapshot() {
+    var out = {};
+    widgets.concat(extras).forEach(function (w) {
+      KEYS.forEach(function (k) {
+        var v = recall(k + w.id);
+        if (v != null) out[k + w.id] = v;
+      });
+    });
+    return out;
+  }
+
+  // γράφει πρόοδο από άλλον υπολογιστή· ό,τι δεν έχει μέσα μένει όπως είναι
+  function restore(data) {
+    var ids = {};
+    widgets.concat(extras).forEach(function (w) { ids[w.id] = true; });
+    var n = 0;
+    Object.keys(data).forEach(function (key) {
+      var k = KEYS.filter(function (p) { return key.indexOf(p) === 0; })[0];
+      if (k && ids[key.slice(k.length)]) { store(key, String(data[key])); n++; }
+    });
+    return n;
+  }
 
   function setPyStatus(text) {
     api.python = text;
@@ -717,9 +830,7 @@
   // σβήνει λυμένες ασκήσεις ΚΑΙ κώδικα αυτής της σελίδας
   function reset() {
     widgets.concat(extras).forEach(function (w) {
-      store("pyex:done:" + w.id, null);
-      store("pyex:code:" + w.id, null);
-      store("pyquiz:answer:" + w.id, null);
+      KEYS.forEach(function (k) { store(k + w.id, null); });
     });
     location.reload();
   }

@@ -56,6 +56,7 @@ clear("γαλάζιο")
     βλέπεις το x και το y κάθε σημείου.
 
     ```game
+    id: dragon-01
     code: |
       clear(___)
     checks: |
@@ -74,6 +75,7 @@ clear("γαλάζιο")
     Ένα σημείο με **y = 0** είναι στο πάνω ή στο κάτω μέρος του καμβά;
 
     ```quiz
+    id: dragon-02
     ask: "Πάνω ή κάτω;"
     answer: "πάνω"
     accept: ["επάνω", "ψηλά", "στην κορυφή", "πάνω πάνω", "πάνω-πάνω", "πάνω μέρος", "στο πάνω μέρος"]
@@ -85,6 +87,7 @@ clear("γαλάζιο")
     **κέντρου** του; Γράψε τες ως `x, y`.
 
     ```quiz
+    id: dragon-03
     ask: "Το κέντρο (x, y):"
     answer: "200, 250"
     accept: ["(200, 250)", "200 250", "x = 200, y = 250", "x=200 y=250", "x 200 y 250"]
@@ -114,6 +117,8 @@ rect(50, 20, 100, 100, "κόκκινο")
     καμβά. Από ποιο y πρέπει να ξεκινάει, για να τελειώνει ακριβώς στο 500;
 
     ```game
+    id: dragon-04
+    continue: dragon-01
     code: |
       clear("γαλάζιο")
       rect(0, ___, 400, 50, "πράσινο")
@@ -137,6 +142,8 @@ rect(50, 20, 100, 100, "κόκκινο")
     **x = 250, y = 0**, με **πλάτος 70** και **ύψος 200**.
 
     ```game
+    id: dragon-05
+    continue: dragon-04
     code: |
       clear("γαλάζιο")
       rect(___, ___, ___, ___, "γκρι")
@@ -163,6 +170,8 @@ rect(50, 20, 100, 100, "κόκκινο")
     αφαίρεση και άφησε την Python να την κάνει.
 
     ```game
+    id: dragon-06
+    continue: dragon-05
     code: |
       clear("γαλάζιο")
       rect(250, 0, 70, 200, "γκρι")
@@ -209,11 +218,13 @@ image("dragon", x, y)
     Διάλεξε εσύ τις συντεταγμένες. Το **▦ συντεταγμένες** θα σε βοηθήσει.
 
     ```game
+    id: dragon-07
+    continue: dragon-06
     code: |
       clear("γαλάζιο")
       circle(___, ___, 40, "κίτρινο")
       rect(250, 0, 70, 200, "γκρι")
-      rect(250, 360, 70, 90, "γκρι")
+      rect(250, 360, 70, 450 - 360, "γκρι")
       rect(0, 450, 400, 50, "πράσινο")
     checks: |
       frames(1)
@@ -226,7 +237,7 @@ image("dragon", x, y)
       clear("γαλάζιο")
       circle(70, 70, 40, "κίτρινο")
       rect(250, 0, 70, 200, "γκρι")
-      rect(250, 360, 70, 90, "γκρι")
+      rect(250, 360, 70, 450 - 360, "γκρι")
       rect(0, 450, 400, 50, "πράσινο")
     preview: 1
     ```
@@ -239,11 +250,13 @@ image("dragon", x, y)
     **(100, 250)**.
 
     ```game
+    id: dragon-08
+    continue: dragon-07
     code: |
       clear("γαλάζιο")
       circle(70, 70, 40, "κίτρινο")
       rect(250, 0, 70, 200, "γκρι")
-      rect(250, 360, 70, 90, "γκρι")
+      rect(250, 360, 70, 450 - 360, "γκρι")
       rect(0, 450, 400, 50, "πράσινο")
       image("dragon", ___, ___)
     checks: |
@@ -255,7 +268,7 @@ image("dragon", x, y)
       clear("γαλάζιο")
       circle(70, 70, 40, "κίτρινο")
       rect(250, 0, 70, 200, "γκρι")
-      rect(250, 360, 70, 90, "γκρι")
+      rect(250, 360, 70, 450 - 360, "γκρι")
       rect(0, 450, 400, 50, "πράσινο")
       image("dragon", 100, 250)
     preview: 1
@@ -281,11 +294,13 @@ text("Γεια!", 200, 100, 48, "κίτρινο")
     μέση. Το κείμενο θέλει εισαγωγικά.
 
     ```game
+    id: dragon-09
+    continue: dragon-08
     code: |
       clear("γαλάζιο")
       circle(70, 70, 40, "κίτρινο")
       rect(250, 0, 70, 200, "γκρι")
-      rect(250, 360, 70, 90, "γκρι")
+      rect(250, 360, 70, 450 - 360, "γκρι")
       rect(0, 450, 400, 50, "πράσινο")
       image("dragon", 100, 250)
       text(___, 200, ___)
@@ -299,7 +314,7 @@ text("Γεια!", 200, 100, 48, "κίτρινο")
       clear("γαλάζιο")
       circle(70, 70, 40, "κίτρινο")
       rect(250, 0, 70, 200, "γκρι")
-      rect(250, 360, 70, 90, "γκρι")
+      rect(250, 360, 70, 450 - 360, "γκρι")
       rect(0, 450, 400, 50, "πράσινο")
       image("dragon", 100, 250)
       text("Πέτα, δρακάκι!", 200, 140)
@@ -312,6 +327,7 @@ text("Γεια!", 200, 100, 48, "κίτρινο")
 (`"cloud"`), αστέρια (`"star"`), δεύτερο ήλιο… και πάτα **▶ Τρέξε**.
 
 ```game
+id: dragon-play-1
 free: true
 code: |
   clear("σκούρο μπλε")
@@ -355,6 +371,7 @@ def draw():
     Βάλε τη ζωγραφιά μέσα σε μια συνάρτηση `draw`. Γράψε την πρώτη γραμμή της.
 
     ```game
+    id: dragon-10
     code: |
       ___
           clear("γαλάζιο")
@@ -380,6 +397,7 @@ def draw():
     διόρθωσε: οι τρεις γραμμές της ζωγραφιάς πρέπει να είναι **μέσα** στη `draw`.
 
     ```game
+    id: dragon-11
     code: |
       def draw():
       clear("σκούρο μπλε")
@@ -408,6 +426,7 @@ def draw():
     με παρενθέσεις: `hello()`. Εδώ δεν την καλεί κανείς.
 
     ```quiz
+    id: dragon-12
     code: |
       def hello():
           print("γεια")
@@ -434,6 +453,8 @@ y = 250
     στο 250).
 
     ```game
+    id: dragon-13
+    continue: dragon-10
     code: |
       y = 250
 
@@ -486,6 +507,8 @@ def update():
     Κάνε το δρακάκι να **πέφτει**: σε κάθε καρέ, το `y` να μεγαλώνει κατά 2.
 
     ```game
+    id: dragon-14
+    continue: dragon-13
     code: |
       y = 250
 
@@ -526,6 +549,7 @@ def update():
     βγάζει λάθος. Πάτα **▶ Τρέξε & έλεγξε**, διάβασε το μήνυμα και διόρθωσέ το.
 
     ```game
+    id: dragon-15
     code: |
       cloud_x = 0
 
@@ -558,6 +582,7 @@ def update():
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-16
     code: |
       x = 0
       x = x + 2
@@ -571,6 +596,7 @@ def update():
     καρέ το δευτερόλεπτο. Πόσο θα είναι το `x` μετά από **ένα δευτερόλεπτο**;
 
     ```quiz
+    id: dragon-17
     ask: "Το x μετά από 1 δευτερόλεπτο:"
     answer: "120"
     hint: "60 καρέ, και σε κάθε καρέ +2."
@@ -608,6 +634,7 @@ def update():
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-18
     code: |
       speed = 0
       speed = speed + 0.5
@@ -621,6 +648,8 @@ def update():
     ότι το `global` έχει τώρα **δύο** μεταβλητές, χωρισμένες με κόμμα.
 
     ```game
+    id: dragon-19
+    continue: dragon-14
     code: |
       y = 250
       speed = 0
@@ -675,6 +704,8 @@ def on_press():
     παιχνίδι!
 
     ```game
+    id: dragon-20
+    continue: dragon-19
     code: |
       y = 250
       speed = 0
@@ -727,6 +758,7 @@ def on_press():
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-21
     code: |
       speed = -8
       speed = speed + 0.5
@@ -738,6 +770,7 @@ def on_press():
     από **πόσα καρέ** το `speed` γίνεται 0 (δηλαδή το δρακάκι σταματάει να ανεβαίνει);
 
     ```quiz
+    id: dragon-22
     ask: "Πόσα καρέ;"
     answer: "16"
     hint: "Πόσες φορές χωράει το 0.5 στο 8;"
@@ -750,6 +783,8 @@ def on_press():
 δοκιμάζουν, ώσπου να «νιώθεται» σωστό.
 
 ```game
+id: dragon-play-2
+continue: dragon-20
 free: true
 code: |
   y = 250
@@ -792,6 +827,7 @@ code: |
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-23
     code: |
       gap_y = 200
       print(gap_y - 80, gap_y + 80)
@@ -804,6 +840,8 @@ code: |
     πειράζει που περισσεύει, το έδαφος ζωγραφίζεται από πάνω του.)
 
     ```game
+    id: dragon-24
+    continue: dragon-20
     code: |
       y = 250
       speed = 0
@@ -866,6 +904,8 @@ code: |
     θα **αλλάζει** το `tower_x`…
 
     ```game
+    id: dragon-25
+    continue: dragon-24
     code: |
       y = 250
       speed = 0
@@ -952,6 +992,7 @@ if tower_x < -70:
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-26
     code: |
       print(5 > 3)
     ```
@@ -960,6 +1001,7 @@ if tower_x < -70:
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-27
     code: |
       x = 10
       if x > 5:
@@ -971,6 +1013,7 @@ if tower_x < -70:
     Και τώρα;
 
     ```quiz
+    id: dragon-28
     code: |
       x = 3
       if x > 5:
@@ -985,6 +1028,7 @@ if tower_x < -70:
     Αλλιώς, να μην τυπώνει τίποτα.
 
     ```exercise
+    id: dragon-29
     code: |
       temp = int(input("θερμοκρασία: "))
       if ___:
@@ -1015,6 +1059,8 @@ if tower_x < -70:
     **-70**, γιατί έχει πλάτος 70), να ξαναπηγαίνει στο 400. Γράψε τη συνθήκη.
 
     ```game
+    id: dragon-30
+    continue: dragon-25
     code: |
       y = 250
       speed = 0
@@ -1095,6 +1141,7 @@ gap_y = random.randint(150, 350)
     `random.randint(1, 6)`: 0, 1, 3 ή 6;
 
     ```quiz
+    id: dragon-31
     ask: "Ποιος δεν μπορεί να βγει;"
     answer: "0"
     hint: "Το randint δίνει από το πρώτο έως ΚΑΙ το δεύτερο."
@@ -1106,6 +1153,8 @@ gap_y = random.randint(150, 350)
     `random.randint` μέσα στο `if`, και… ποια μεταβλητή αλλάζει τώρα η `update`;
 
     ```game
+    id: dragon-32
+    continue: dragon-30
     code: |
       ___
 
@@ -1208,6 +1257,7 @@ alive = True
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-33
     code: |
       print(3 > 1 and 2 > 5)
     hint: "Το 2 > 5 δεν ισχύει. Το and θέλει να ισχύουν και τα δύο."
@@ -1217,6 +1267,7 @@ alive = True
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-34
     code: |
       print(3 > 1 or 2 > 5)
     ```
@@ -1225,6 +1276,7 @@ alive = True
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-35
     code: |
       alive = True
       print(not alive)
@@ -1235,6 +1287,7 @@ alive = True
     τυπώνει `έφηβος`. Αλλιώς τίποτα. Θα χρειαστείς δύο συγκρίσεις και ένα `and`.
 
     ```exercise
+    id: dragon-36
     code: |
       age = int(input("ηλικία: "))
       if ___:
@@ -1276,6 +1329,8 @@ alive = True
     μικρότερο από 0. Η `update` αλλάζει τώρα και το `alive`…
 
     ```game
+    id: dragon-37
+    continue: dragon-32
     code: |
       import random
 
@@ -1368,6 +1423,8 @@ def update():
     Συμπλήρωσε τη συνθήκη στην αρχή της `update`: «αν το δρακάκι **δεν** ζει».
 
     ```game
+    id: dragon-38
+    continue: dragon-37
     code: |
       import random
 
@@ -1446,6 +1503,8 @@ def update():
     Το `if` μπαίνει και μέσα στη `draw`.
 
     ```game
+    id: dragon-39
+    continue: dragon-38
     code: |
       import random
 
@@ -1546,6 +1605,7 @@ tower_x < 124 and tower_x + 70 > 76
     Ο πύργος είναι στο `tower_x = 50`. Ακουμπάει οριζόντια το δρακάκι;
 
     ```quiz
+    id: dragon-40
     code: |
       tower_x = 50
       print(tower_x < 124 and tower_x + 70 > 76)
@@ -1557,6 +1617,8 @@ tower_x < 124 and tower_x + 70 > 76
     **ύψος**: πιο ψηλά από το άνοιγμα **ή** πιο χαμηλά. Μετά, παίξε!
 
     ```game
+    id: dragon-41
+    continue: dragon-39
     code: |
       import random
 
@@ -1682,6 +1744,8 @@ tower_x < 124 and tower_x + 70 > 76
     `draw`, να γράφεται το `score` ψηλά στη μέση. (Και το `global`…)
 
     ```game
+    id: dragon-42
+    continue: dragon-41
     code: |
       import random
 
@@ -1795,6 +1859,8 @@ else:
     ξαναζεί (`alive` True). Μία γραμμή για την καθεμία, όλες με την ίδια εσοχή.
 
     ```game
+    id: dragon-43
+    continue: dragon-42
     code: |
       import random
 
@@ -1920,6 +1986,7 @@ else:
     Τι θα τυπώσει;
 
     ```quiz
+    id: dragon-44
     code: |
       score = 12
       print(3 + score // 5)
@@ -1931,6 +1998,8 @@ else:
     **παρενθέσεις**: αφαιρούμε από το `tower_x` όλο το `(3 + score // 5)`.
 
     ```game
+    id: dragon-45
+    continue: dragon-43
     code: |
       import random
 
@@ -2056,6 +2125,8 @@ text("Ρεκόρ: " + str(best), 200, 475, 20)
     τώρα και η `on_press`;
 
     ```game
+    id: dragon-46
+    continue: dragon-45
     code: |
       import random
 
@@ -2191,6 +2262,8 @@ text("Ρεκόρ: " + str(best), 200, 475, 20)
 Πάτα **▶ Τρέξε** και κλικ πάνω στο παιχνίδι για να ξεκινήσεις.
 
 ```game
+id: dragon-play-3
+continue: dragon-46
 free: true
 code: |
   import random
