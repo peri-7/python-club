@@ -32,10 +32,25 @@
     ask: "Τι θα τυπώσει;"        # η ερώτηση δίπλα στο κουτί (προαιρετικό)
     ```
 
+    ```game
+    code: |                      # ο αρχικός κώδικας (π.χ. το παιχνίδι ως τώρα + ___)
+      clear(___)
+    checks: |                    # Python με assert· το μήνυμα το βλέπει ο μαθητής.
+      frames(1)                  # Οι βοηθητικές (frames, press, shapes, g.<όνομα>…)
+      assert shapes("clear"), "Δεν έβαψες τον ουρανό."   # είναι στο pyex_game.py
+    solution: |                  # ΥΠΟΧΡΕΩΤΙΚΟ, όπως στο ```exercise
+      clear("γαλάζιο")
+    preview: 1                   # δείξε την εικόνα «Στόχος»: η λύση μετά από
+                                 # τόσα καρέ (προαιρετικό)
+    need: […]  ban: […]          # όπως στο ```exercise (προαιρετικά)
+    free: true                   # «παιδική χαρά»: χωρίς έλεγχο, δεν μετράει ως
+    ```                          # άσκηση (τότε δεν χρειάζονται checks/solution)
+
 Βάζε πάντα εισαγωγικά στα μονογραμμικά tests/answers ("8.0", όχι 8.0).
 
 Ο ελεγκτής (σύγκριση εξόδου, εξήγηση λαθών στα ελληνικά) είναι στο
-docs/javascripts/pyex_runner.py, και τρέχει ίδιος στο build και στον browser.
+docs/javascripts/pyex_runner.py, και η «μηχανή» των παιχνιδιών στο
+docs/javascripts/pyex_game.py. Τρέχουν ίδια στο build και στον browser.
 """
 
 import base64
@@ -45,25 +60,34 @@ import json
 import logging
 import os
 import re
+import sys
 
 import yaml
 
 log = logging.getLogger("mkdocs.hooks.exercises")
 
 FENCE = re.compile(
-    r"^(?P<indent>[ \t]*)```(?P<kind>exercise|quiz)[ \t]*\n(?P<body>.*?)^(?P=indent)```[ \t]*$",
+    r"^(?P<indent>[ \t]*)```(?P<kind>exercise|quiz|game)[ \t]*\n(?P<body>.*?)^(?P=indent)```[ \t]*$",
     re.MULTILINE | re.DOTALL,
 )
 
 runner = None
+game = None
+
+
+def _load(config, name):
+    path = os.path.join(config["docs_dir"], "javascripts", name + ".py")
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # το pyex_game κάνει import το pyex_runner
+    spec.loader.exec_module(module)
+    return module
 
 
 def on_config(config, **kwargs):
-    global runner
-    path = os.path.join(config["docs_dir"], "javascripts", "pyex_runner.py")
-    spec = importlib.util.spec_from_file_location("pyex_runner", path)
-    runner = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(runner)
+    global runner, game
+    runner = _load(config, "pyex_runner")
+    game = _load(config, "pyex_game")
 
 
 def _data(obj):
@@ -91,6 +115,8 @@ def on_page_markdown(markdown, page, **kwargs):
             return m.group(0)
         if kind == "exercise":
             return _exercise(spec, uid, indent, where)
+        if kind == "game":
+            return _game(spec, uid, indent, where)
         return _quiz(spec, uid, indent, where)
 
     return FENCE.sub(replace, markdown)
@@ -152,3 +178,24 @@ def _quiz(spec, uid, indent, where):
     }
     out.append(f'<span class="pyquiz" data-ex="{_data(data)}"></span>')
     return _indent("\n".join(out), indent)
+
+
+def _game(spec, uid, indent, where):
+    code = (spec.get("code") or "").rstrip("\n")
+    data = {"id": uid, "code": code, "free": bool(spec.get("free"))}
+    if not data["free"]:
+        checks = spec.get("checks") or ""
+        need, ban = spec.get("need") or [], spec.get("ban") or []
+        solution = spec.get("solution")
+        if not checks.strip():
+            log.warning(f"{where}: ```game χωρίς checks (ή γράψε free: true)")
+        if not solution:
+            log.warning(f"{where}: ```game χωρίς solution (χρειάζεται για να ελεγχθούν τα checks)")
+        else:
+            result = game.check_game(solution, checks, need, ban)
+            if not result["ok"]:
+                log.warning(f"{where}: η solution ΔΕΝ περνάει τα checks: {result['message']}")
+            if spec.get("preview"):
+                data["target"] = game.snapshot(solution, int(spec["preview"]))
+        data.update({"checks": checks, "need": need, "ban": ban})
+    return _indent(f'<span class="pyplay" data-ex="{_data(data)}"></span>', indent)

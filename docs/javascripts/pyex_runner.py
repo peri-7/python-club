@@ -140,9 +140,21 @@ def explain(error, code):
     if kind == "more-input":
         return ("Το πρόγραμμα ζήτησε περισσότερες εισόδους (input) απ' όσες "
                 "χρειάζεται η άσκηση.")
-    if kind == "IndentationError":
-        return (f"Υπάρχουν κενά στην αρχή μιας γραμμής{where}. Στα προγράμματα "
-                "αυτού του μαθήματος, κάθε γραμμή ξεκινάει τέρμα αριστερά." + raw)
+    if kind in ("IndentationError", "TabError"):
+        blocks = re.search(r"^\s*(def|if|elif|else|for|while)\b", code, re.MULTILINE)
+        if not blocks:
+            return (f"Υπάρχουν κενά στην αρχή μιας γραμμής{where}. Στα προγράμματα "
+                    "αυτού του μαθήματος, κάθε γραμμή ξεκινάει τέρμα αριστερά." + raw)
+        if "expected an indented block" in msg:
+            why = ("Μετά από μια γραμμή που τελειώνει σε `:` (π.χ. `def …():` ή `if …:`), "
+                   "οι γραμμές που ανήκουν μέσα της ξεκινάνε με 4 κενά πιο δεξιά (πάτα Tab).")
+        elif "unexpected indent" in msg:
+            why = ("Αυτή η γραμμή ξεκινάει πιο δεξιά χωρίς λόγο. Πιο δεξιά πάνε μόνο οι "
+                   "γραμμές που ανήκουν μέσα σε μια `def` ή ένα `if`.")
+        else:
+            why = ("Οι γραμμές που ανήκουν στην ίδια `def` / στο ίδιο `if` πρέπει να "
+                   "ξεκινάνε ακριβώς στην ίδια στήλη (ίδια κενά στην αρχή).")
+        return f"Λάθος στα κενά στην αρχή της γραμμής{where}. {why}" + raw
     if kind == "SyntaxError":
         m = msg.lower()
         if re.search(r"\b\d+\s*[xχ]\s*\d+", code):
@@ -158,6 +170,14 @@ def explain(error, code):
                    "απλά εισαγωγικά \" ή ' από το πληκτρολόγιο.")
         elif "invalid character" in m:
             why = "Υπάρχει ένα σύμβολο που η Python δεν καταλαβαίνει."
+        elif "expected ':'" in m:
+            why = ("Λείπει η άνω-κάτω τελεία `:` στο τέλος της γραμμής. Τη θέλουν οι "
+                   "γραμμές που ξεκινάνε με `def`, `if`, `elif` και `else`.")
+        elif "maybe you meant '=='" in m:
+            why = ("Για να ΣΥΓΚΡΙΝΟΥΜΕ γράφουμε `==` (δύο ίσον). Το `=` (ένα) δίνει "
+                   "τιμή σε μεταβλητή.")
+        elif "'return' outside function" in m:
+            why = "Το `return` μπαίνει μόνο μέσα σε μια `def` (με κενά στην αρχή)."
         elif "forgot a comma" in m:
             why = "Μήπως λείπει ένα κόμμα ή ένας τελεστής (π.χ. `*`) ανάμεσα σε δύο πράγματα;"
         elif "cannot assign" in m or "assign to" in m:
@@ -166,9 +186,20 @@ def explain(error, code):
         else:
             why = "Η Python δεν καταλαβαίνει αυτή τη γραμμή. Έλεγξε παρενθέσεις, εισαγωγικά και τελεστές."
         return f"Λάθος σύνταξης{where}. {why}" + raw
+    if kind == "UnboundLocalError":
+        name = re.search(r"'(.+?)'", msg)
+        name = name.group(1) if name else "τη μεταβλητή"
+        return (f"Μέσα σε μια `def` αλλάζεις τη μεταβλητή `{name}`{where}, αλλά δεν "
+                f"έγραψες `global {name}` στην αρχή της. Χωρίς αυτό, η Python νομίζει "
+                "ότι μιλάς για μια καινούργια μεταβλητή που ζει μόνο μέσα στη συνάρτηση." + raw)
     if kind == "NameError":
         name = re.search(r"'(.+?)'", msg)
         name = name.group(1) if name else "αυτό το όνομα"
+        if name == "random":
+            return (f"Η Python δεν ξέρει ακόμα το `random`{where}. Γράψε `import random` "
+                    "στην πρώτη γραμμή του προγράμματος." + raw)
+        if name in ("true", "false"):
+            return (f"Το `{name}` γράφεται με κεφαλαίο: `{name.title()}`{where}." + raw)
         return (f"Η Python δεν ξέρει τι είναι το `{name}`{where}. Αν είναι κείμενο, "
                 "βάλ' το σε εισαγωγικά. Αν είναι μεταβλητή, έλεγξε ότι τη γράφεις "
                 "ακριβώς ίδια παντού και ότι της έδωσες τιμή πιο πάνω." + raw)
@@ -177,8 +208,12 @@ def explain(error, code):
             why = "Κάνεις πράξη ανάμεσα σε κείμενο (string) και αριθμό."
             if "input(" in code:
                 why += " Μήπως ξέχασες το int() ή το float() γύρω από το input();"
-            why += (" Αν θέλεις να τυπώσεις κείμενο μαζί με αριθμό, χώρισέ τα με "
-                    "κόμμα μέσα στην print.")
+            if "text(" in code:
+                why += (" Για να κολλήσεις αριθμό σε κείμενο, κάν' τον πρώτα κείμενο "
+                        "με str(), π.χ. `\"Σκορ: \" + str(score)`.")
+            else:
+                why += (" Αν θέλεις να τυπώσεις κείμενο μαζί με αριθμό, χώρισέ τα με "
+                        "κόμμα μέσα στην print.")
         elif "can't multiply sequence" in msg:
             why = "Ένα κείμενο πολλαπλασιάζεται μόνο με ακέραιο. Μήπως ξέχασες το int();"
         elif "not callable" in msg:
@@ -196,6 +231,9 @@ def explain(error, code):
     if kind == "ValueError" and "could not convert string to float" in msg:
         return (f"Λάθος τιμής{where}. Το float() μετατρέπει μόνο κείμενο που είναι "
                 "αριθμός. Μήπως χρειάζεται τελεία αντί για κόμμα;" + raw)
+    if kind == "AttributeError" and "module 'random'" in msg:
+        return (f"Το `random` δεν έχει κάτι με αυτό το όνομα{where}. Έλεγξε τα γράμματα: "
+                "`random.randint(a, b)`, όλα μικρά." + raw)
     if kind == "ZeroDivisionError":
         return f"Διαίρεση με το μηδέν{where}! Όπως στα μαθηματικά, δεν γίνεται." + raw
     return f"Το πρόγραμμα σταμάτησε με λάθος{where}." + raw

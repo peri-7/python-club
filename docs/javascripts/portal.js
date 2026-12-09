@@ -9,10 +9,12 @@
  *
  *     ## Μέρος 1: Οι επτά τελεστές { data-world="forest" data-name="Το Δάσος των Τελεστών" }
  *
- * Το data-world διαλέγει εικονίδιο (SPRITES) και χρώματα φόντου (THEMES).
+ * Το data-world διαλέγει εικονίδιο (SPRITES) και χρώματα φόντου (THEMES):
+ * forest, tower, chest, key, book, dragon, egg, hourglass, wings, sword, trophy.
  * Πώς χωρίζονται οι οθόνες μέσα σε έναν κόσμο (δες buildSlides):
  *   - κάθε ### ξεκινάει νέα οθόνη θεωρίας,
- *   - κάθε άσκηση (!!! example με ```exercise / ```quiz) είναι δική της οθόνη,
+ *   - κάθε άσκηση (!!! example με ```exercise / ```quiz / ```game) είναι δική
+ *     της οθόνη (φαρδύτερη αν έχει καμβά παιχνιδιού),
  *     μαζί με τις «??? Βοήθεια» που ακολουθούν,
  *   - ένα μικρό κομμάτι (επικεφαλίδα + μία παράγραφος/κουτάκι) πριν από μια
  *     άσκηση κολλάει πάνω της, αντί να γίνει μια σχεδόν άδεια οθόνη.
@@ -139,6 +141,61 @@
       "..FFFFFFFFF...",
       "...FwFwFwF....",
       "....FFFFF.....",
+    ],
+    egg: [
+      "....kkkk....",
+      "...knnnnk...",
+      "..knngnnnk..",
+      "..knggnnnk..",
+      ".knnnnnngnk.",
+      ".knnnnnnggk.",
+      ".kngnnnnnnk.",
+      ".knggnnnnnk.",
+      ".knnnnngnNk.",
+      "..kNnnnggNk.",
+      "...kNNNNk...",
+      "....kkkk....",
+    ],
+    hourglass: [
+      "BBBBBBBBBB",
+      ".k......k.",
+      ".kyyyyyyk.",
+      "..kyyyyk..",
+      "...kyyk...",
+      "....kk....",
+      "...k.yk...",
+      "..k..y.k..",
+      ".k..yyy.k.",
+      ".kyyyyyyk.",
+      "BBBBBBBBBB",
+    ],
+    wings: [
+      "...kk......nn...",
+      "..kppk....kkkk..",
+      "..kpppk..kggggk.",
+      "...kpppkkgggwkgk",
+      "....kpppkgggwwgk",
+      "....kppkgggggggk",
+      "...kggggggggGGk.",
+      "k.kggggggggggk..",
+      "kgkggyyyyyggk...",
+      ".kggyyyyyygk....",
+      "..kkyyyyyyk.....",
+      "...kGk..kGk.....",
+      "...kk...kk......",
+    ],
+    trophy: [
+      ".yyyyyyyy.",
+      "oyyyyyyyyo",
+      "o.yysyyy.o",
+      "o.yyyyyy.o",
+      ".oyyyyyyo.",
+      "..oyyyyo..",
+      "....yy....",
+      "....yy....",
+      "...yyyy...",
+      "..BBBBBB..",
+      "..BBBBBB..",
     ],
     coin: [
       "..oooo..",
@@ -312,6 +369,11 @@
     key:    ["#06152A", "#123E70", "#2E6FC4", "#0E2D52", "#06172B"],
     book:   ["#1A1002", "#55380C", "#A8701F", "#3D2808", "#1C1203"],
     dragon: ["#160303", "#5A0B0B", "#B8401A", "#3A0A0A", "#1A0303"],
+    egg:       ["#1B0E2E", "#5B2A6E", "#D9707E", "#3A1E4F", "#1F1030"],
+    hourglass: ["#041A1C", "#0E4A4E", "#2B8C8A", "#0B3436", "#041C1E"],
+    wings:     ["#0A2A52", "#2C6EB5", "#8CC8F0", "#2F7A4A", "#1B4D2E"],
+    sword:     ["#0D1117", "#2A3445", "#58657E", "#1E2532", "#0E1218"],
+    trophy:    ["#1A1002", "#5C3D07", "#C9952A", "#3D2808", "#1C1203"],
   };
 
   var SAY = {
@@ -323,6 +385,8 @@
       "Κράτα το αυτό, θα το χρειαστείς αμέσως μετά.",
     ],
     code: "Η σειρά σου! Γράψε στο κουτί και πάτα ▶ Τρέξε & έλεγξε.",
+    game: "Γράψε στο κουτί, πάτα ▶ Τρέξε & έλεγξε και δες το παιχνίδι σου δεξιά!",
+    play: "Παιδική χαρά! Άλλαξε ό,τι θέλεις και πάτα ▶ Τρέξε. Εδώ δεν υπάρχει λάθος.",
     quiz: "Σκέψου τι θα τυπώσει, γράψε την απάντηση και πάτα Enter.",
     solved: ["Μπράβο! Πάτα «Συνέχεια ▶».", "Τέλεια! Πάμε παρακάτω!", "Ουάου! +10 XP!", "Έτσι μπράβο! Συνέχεια!"],
     wrong: ["Σχεδόν! Διάβασε το μήνυμα κάτω από τον κώδικα.", "Δεν πειράζει! Ξαναδοκίμασε.",
@@ -371,6 +435,8 @@
       var el = document.createElement("div");
       el.className = "pc-slide md-typeset pc-off pc-slide--" + type;
       nodes.forEach(function (n) { el.appendChild(n); });
+      // κώδικας + καμβάς δίπλα-δίπλα: χρειάζονται φαρδύτερη κάρτα
+      if (el.querySelector(".pyplay")) el.classList.add("pc-slide--wide");
       var sl = { type: type, el: el, world: cur, index: cur.slides.length };
       cur.slides.push(sl);
       last = sl;
@@ -679,11 +745,13 @@
 
     var unsolved = sl.widgets.filter(function (x) { return !x.done; })[0];
     if (unsolved) {
-      say(unsolved.kind === "quiz" ? SAY.quiz : SAY.code);
+      say(SAY[unsolved.kind] || SAY.code);
       // ο κέρσορας μπαίνει κατευθείαν στο κουτί: γράφουν χωρίς να κάνουν κλικ
       setTimeout(function () { unsolved.input.focus({ preventScroll: true }); }, 50);
     } else if (sl.widgets.length) {
       say(pick(SAY.solved, s));
+    } else if (sl.el.querySelector(".pyplay")) {
+      say(SAY.play);
     } else if (s === wd.slides.length - 1) {
       say(SAY.end);
     } else {
@@ -828,6 +896,8 @@
   }
 
   function keys(e) {
+    // πάνω στον καμβά ενός παιχνιδιού: τα πλήκτρα είναι του παιχνιδιού (pyex.js)
+    if (e.target && e.target.classList && e.target.classList.contains("pyplay__canvas")) return;
     if (editable(e.target)) {
       if (e.key === "Escape") e.target.blur();
       return;
@@ -884,11 +954,12 @@
       update();
       burst(w.anchor);
       say(pick(SAY.solved, count(widgets)));
-      // Enter = συνέχεια, χωρίς να ψάχνουν το κουμπί
-      setTimeout(function () { ui.next.focus({ preventScroll: true }); }, 60);
+      // Enter = συνέχεια, χωρίς να ψάχνουν το κουμπί. Όχι στα παιχνίδια: εκεί το
+      // Space/Enter είναι για να παίζουν (και θα τους πετούσε στην επόμενη οθόνη)
+      if (w.kind !== "game") setTimeout(function () { ui.next.focus({ preventScroll: true }); }, 60);
       if (count(widgets) === widgets.length) {
-        toast(SPRITES.dragon, "Νίκησες τον δράκο! 🏆",
-              "Έλυσες ΟΛΕΣ τις ασκήσεις. Είσαι έτοιμος/η για το φυλλάδιο.", true);
+        toast(SPRITES.trophy, "Τα κατάφερες! 🏆",
+              "Έλυσες ΟΛΕΣ τις ασκήσεις αυτής της σελίδας.", true);
       } else if (wd && !wasComplete && wd.card.classList.contains("is-complete")) {
         toast(SPRITES.chest, "Κόσμος " + (wd.index + 1) + " ✔", "«" + wd.name + "»: όλες οι αποστολές έγιναν!");
       } else if (ui.lv.textContent !== wasLevel) {

@@ -496,6 +496,94 @@
   margin-top: .4rem;
 }
 
+/* παιχνίδι σε καμβά (```game): κώδικας αριστερά, παιχνίδι δεξιά */
+.md-typeset .pyplay {
+  margin: 1em 0;
+  padding: .7rem .8rem;
+  border: 1.4px solid var(--pc-border);
+  border-radius: 12px;
+  background: var(--md-default-bg-color);
+}
+.md-typeset .pyplay.is-solved { border-color: var(--pc-ok); }
+.md-typeset .pyplay__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: 1rem;
+  align-items: start;
+}
+.md-typeset .pyplay .pyex__code {
+  max-height: 62vh;
+  overflow: auto;
+  white-space: pre;
+}
+.md-typeset .pyplay__stage {
+  position: sticky;
+  top: 0;
+}
+.md-typeset .pyplay__canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  image-rendering: pixelated;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px #1A1530, 6px 6px 0 3px rgba(26, 21, 48, .25);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.md-typeset .pyplay__canvas:focus-visible,
+.md-typeset .pyplay.is-running .pyplay__canvas:focus {
+  outline: 3px solid var(--pc-gold, #F2B807);
+  outline-offset: 3px;
+}
+.md-typeset .pyplay__hint {
+  margin-top: .55rem;
+  font-size: .62rem;
+  text-align: center;
+  opacity: .75;
+}
+.md-typeset .pyplay__bar {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .3rem;
+  font-size: .62rem;
+}
+.md-typeset .pyplay__coords {
+  margin-right: auto;
+  font-family: "JetBrains Mono", monospace;
+  opacity: .8;
+}
+.md-typeset .pyplay__tool {
+  padding: .1rem .45rem;
+  border: 1.4px solid var(--pc-border);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.md-typeset .pyplay__tool.is-on {
+  background: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+  color: #fff;
+}
+.md-typeset .pyplay__out {
+  margin: .5rem 0 0;
+  padding: .4rem .6rem;
+  max-height: 8rem;
+  overflow: auto;
+  font-size: .62rem;
+  background: var(--md-code-bg-color);
+  border-radius: 6px;
+}
+.md-typeset .pyplay__out[hidden] { display: none; }
+/* η «παιδική χαρά» δεν είναι άσκηση: πιο ήπιο πλαίσιο */
+.md-typeset .pyplay--free { border-style: dashed; }
+@media screen and (max-width: 56em) {
+  .md-typeset .pyplay__grid { grid-template-columns: 1fr; }
+  .md-typeset .pyplay__stage { position: static; max-width: 18rem; margin: 0 auto; width: 100%; }
+}
+
 /* ==========================================================================
    Portal: οι σελίδες «Βήμα-βήμα» ως παιχνίδι σε όλη την οθόνη.
    Τα στοιχεία τα φτιάχνει το docs/javascripts/portal.js.
@@ -727,6 +815,7 @@ body.pc-game-on > .md-banner {
   font-size: .85rem;
   box-shadow: 0 0 0 4px #0B1026, 0 0 0 7px rgba(255, 255, 255, .25), 10px 10px 0 7px rgba(0, 0, 0, .3);
 }
+.md-typeset.pc-slide--wide { max-width: 62rem; }
 .md-typeset.pc-slide > :first-child { margin-top: 0; }
 .md-typeset.pc-slide h2 { margin-top: 0; }
 .md-typeset.pc-slide h2 + h3 { margin-top: 1rem; }

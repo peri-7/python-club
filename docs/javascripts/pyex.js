@@ -15,16 +15,22 @@
  *   pyex:wrong   {widget}             — λάθος απάντηση
  *   pyex:python  {status}             — άλλαξε η κατάσταση της Python
  * και με το window.pyex = {widgets, python, reset()}.
+ *
+ * Τρία είδη κουτιών (w.kind): "code" (```exercise), "quiz" (```quiz) και "game"
+ * (```game: κώδικας + καμβάς, με τη «μηχανή» του pyex_game.py). Οι «παιδικές
+ * χαρές» (```game με free: true) δεν μπαίνουν στη λίστα widgets: δεν μετράνε.
  */
 (function () {
   "use strict";
 
   var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
   var RUNNER = new URL("pyex_runner.py", document.currentScript.src).href;
+  var GAME = new URL("pyex_game.py", document.currentScript.src).href;
   var CHEERS = ["Σωστό! 🎉", "Τέλεια! ✨", "Μπράβο! 💪", "Ακριβώς! 🐍", "Πέτυχε! 🚀"];
 
   var py = null;
   var widgets = [];
+  var extras = [];  // οι «παιδικές χαρές»: δεν μετράνε ως ασκήσεις
 
   /* ---------- Python ---------- */
 
@@ -38,8 +44,10 @@
       s.onload = function () {
         window.loadPyodide({ indexURL: PYODIDE })
           .then(function (pyodide) {
-            return fetch(RUNNER).then(function (r) { return r.text(); }).then(function (src) {
-              pyodide.runPython(src);
+            var get = function (url) { return fetch(url).then(function (r) { return r.text(); }); };
+            return Promise.all([get(RUNNER), get(GAME)]).then(function (src) {
+              pyodide.runPython(src[0]);  // ο ελεγκτής πρώτα: το pyex_game χρησιμοποιεί το explain()
+              pyodide.runPython(src[1]);
               resolve(pyodide);
             });
           })
@@ -285,6 +293,418 @@
     }
   }
 
+  /* ---------- παιχνίδι σε καμβά (```game) ----------
+   * Η Python (pyex_game.py) τρέχει update/draw και μας δίνει τις ζωγραφιές κάθε
+   * καρέ ως λίστες: ["rect", x, y, w, h, χρώμα], … Εδώ τις ζωγραφίζουμε.
+   * Τρέχουμε πάντα 60 καρέ το δευτερόλεπτο, όποια κι αν είναι η οθόνη (120 Hz κλπ).
+   */
+
+  var GW = 400, GH = 500, STEP = 1000 / 60;
+  var GAME_PALETTE = {
+    k: "#1A1530", w: "#FFFFFF", y: "#F9D649", o: "#D9A514", p: "#8B5CF6",
+    g: "#5BBE5F", G: "#2F8A3E", n: "#FFF4D6", h: "#FFE066", c: "#BFE9FF",
+  };
+  // ίδια μεγέθη με το IMAGES του pyex_game.py (× 3 pixel)
+  var GAME_SPRITES = {
+    dragon: [[
+      "...kk......nn...", "..kppk....kkkk..", "..kpppk..kggggk.", "...kpppkkgggwkgk",
+      "....kpppkgggwwgk", "....kppkgggggggk", "...kggggggggGGk.", "k.kggggggggggk..",
+      "kgkggyyyyyggk...", ".kggyyyyyygk....", "..kkyyyyyyk.....", "...kGk..kGk.....",
+      "...kk...kk......",
+    ], [
+      "...........nn...", "..........kkkk..", ".........kggggk.", "........kgggwkgk",
+      "........kgggwwgk", "....kkkkgggggggk", "...kggggggggGGk.", "k.kgkkkkkggggk..",
+      "kgkgkpppkyyk....", ".kggykppkyygk...", "..kkyykpkyyk....", "...kGk.kkGk.....",
+      "...kk...kk......",
+    ]],
+    cloud: [[
+      "......wwww..........", "....wwwwwwww........", "...wwwwwwwwwww.www..",
+      ".wwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwww",
+      ".cccccccccccccccccc.",
+    ]],
+    star: [[
+      "....y....", "...yhy...", "yyyyhyyyy", ".yhhhhhy.", "..yhhhy..", ".yhy.yhy.", "yy.....yy",
+    ]],
+    coin: [[
+      "..oooo..", ".oyyyyo.", "oyywyyyo", "oywyyyyo", "oyyyyyyo", "oyyyyyyo", ".oyyyyo.", "..oooo..",
+    ]],
+  };
+  var spriteCache = {};
+
+  function spriteFrames(name) {
+    if (spriteCache[name]) return spriteCache[name];
+    spriteCache[name] = (GAME_SPRITES[name] || []).map(function (rows) {
+      var c = document.createElement("canvas");
+      c.width = rows[0].length;
+      c.height = rows.length;
+      var ctx = c.getContext("2d");
+      rows.forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) {
+          if (GAME_PALETTE[row[x]]) { ctx.fillStyle = GAME_PALETTE[row[x]]; ctx.fillRect(x, y, 1, 1); }
+        }
+      });
+      return c;
+    });
+    return spriteCache[name];
+  }
+
+  function paint(ctx, cmds, t) {
+    ctx.save();
+    ctx.setTransform(ctx.canvas.width / GW, 0, 0, ctx.canvas.height / GH, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#1A1530";
+    ctx.fillRect(0, 0, GW, GH);
+    (cmds || []).forEach(function (c) {
+      var k = c[0];
+      if (k === "clear") {
+        ctx.fillStyle = c[1];
+        ctx.fillRect(0, 0, GW, GH);
+      } else if (k === "rect") {
+        ctx.fillStyle = c[5];
+        ctx.fillRect(c[1], c[2], c[3], c[4]);
+        // ένα σκούρο περίγραμμα: όλα μοιάζουν λίγο με pixel art
+        ctx.strokeStyle = "rgba(0, 0, 0, .28)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(c[1] + 1.5, c[2] + 1.5, Math.max(0, c[3] - 3), Math.max(0, c[4] - 3));
+      } else if (k === "circle") {
+        ctx.beginPath();
+        ctx.arc(c[1], c[2], Math.max(0, c[3]), 0, 2 * Math.PI);
+        ctx.fillStyle = c[4];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0, 0, 0, .28)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if (k === "text") {
+        ctx.font = "700 " + c[4] + "px Comfortaa, Nunito, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(3, c[4] / 6);
+        ctx.strokeStyle = "rgba(26, 21, 48, .75)";
+        ctx.strokeText(c[1], c[2], c[3]);
+        ctx.fillStyle = c[5];
+        ctx.fillText(c[1], c[2], c[3]);
+      } else if (k === "image") {
+        var frames = spriteFrames(c[1]);
+        if (!frames.length) return;
+        var img = frames[Math.floor(t / 8) % frames.length];
+        ctx.drawImage(img, Math.round(c[2] - img.width * 1.5), Math.round(c[3] - img.height * 1.5),
+                      img.width * 3, img.height * 3);
+      }
+    });
+    ctx.restore();
+  }
+
+  function paintGrid(ctx) {
+    ctx.save();
+    ctx.setTransform(ctx.canvas.width / GW, 0, 0, ctx.canvas.height / GH, 0, 0);
+    ctx.font = "700 11px Nunito, sans-serif";
+    ctx.textBaseline = "top";
+    for (var x = 0; x <= GW; x += 50) {
+      ctx.fillStyle = x % 100 ? "rgba(255,255,255,.25)" : "rgba(255,255,255,.55)";
+      ctx.fillRect(x - 0.5, 0, 1, GH);
+      if (x % 100 === 0 && x < GW) { ctx.fillStyle = "#fff"; ctx.fillText(x, x + 3, 3); }
+    }
+    for (var y = 0; y <= GH; y += 50) {
+      ctx.fillStyle = y % 100 ? "rgba(255,255,255,.25)" : "rgba(255,255,255,.55)";
+      ctx.fillRect(0, y - 0.5, GW, 1);
+      if (y % 100 === 0 && y > 0) { ctx.fillStyle = "#fff"; ctx.fillText(y, 3, y + 3); }
+    }
+    ctx.restore();
+  }
+
+  function paintMessage(ctx, lines) {
+    ctx.save();
+    ctx.setTransform(ctx.canvas.width / GW, 0, 0, ctx.canvas.height / GH, 0, 0);
+    ctx.fillStyle = "rgba(26, 21, 48, .72)";
+    ctx.fillRect(0, GH / 2 - 50, GW, 100);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    lines.forEach(function (l, i) {
+      ctx.font = (i ? "700 15px" : "700 22px") + " Comfortaa, Nunito, sans-serif";
+      ctx.fillText(l, GW / 2, GH / 2 + (i - (lines.length - 1) / 2) * 30);
+    });
+    ctx.restore();
+  }
+
+  var live = null;  // το παιχνίδι που τρέχει τώρα (ένα τη φορά σε όλη τη σελίδα)
+
+  function stopGame() {
+    if (!live) return;
+    cancelAnimationFrame(live.raf);
+    live.w.box.classList.remove("is-running");
+    live.frameFn.destroy();
+    live = null;
+    py.then(function (p) { var f = p.globals.get("game_stop"); f(); f.destroy(); });
+  }
+
+  function game(span) {
+    var spec = decode(span.dataset.ex);
+    var free = spec.free;
+    var box = el("div", free ? "pyplay pyplay--free" : "pyex pyplay");
+    var head = el("div", "pyex__head");
+    head.appendChild(el("span", "pyex__label", free ? "Παιδική χαρά: άλλαξε ό,τι θέλεις!" : "Ο κώδικάς σου"));
+    head.appendChild(el("span", "pyex__badge", "✔ Λυμένη"));
+
+    var grid = el("div", "pyplay__grid");
+    var left = el("div", "pyplay__left");
+    var code = el("textarea", "pyex__code");
+    code.spellcheck = false;
+    code.setAttribute("autocapitalize", "off");
+    code.setAttribute("autocomplete", "off");
+    code.setAttribute("aria-label", "Ο κώδικάς σου");
+    code.value = recall("pyex:code:" + spec.id) || spec.code;
+
+    var buttons = el("div", "pyex__buttons");
+    var run = el("button", "md-button pyex__run", free ? "▶ Τρέξε" : "▶ Τρέξε & έλεγξε");
+    var reset = el("button", "pyex__reset", "↺ από την αρχή");
+    reset.title = "Ξαναβάζει τον αρχικό κώδικα της άσκησης";
+    buttons.appendChild(run);
+    buttons.appendChild(el("span", "pyex__kbd", "ή Ctrl + Enter"));
+    buttons.appendChild(reset);
+    var result = el("div", "pyex__result");
+    result.hidden = true;
+    left.appendChild(code);
+    left.appendChild(buttons);
+    left.appendChild(result);
+
+    var stage = el("div", "pyplay__stage");
+    var canvas = el("canvas", "pyplay__canvas");
+    canvas.width = GW * 2;
+    canvas.height = GH * 2;
+    canvas.tabIndex = 0;
+    canvas.setAttribute("aria-label", "Το παιχνίδι σου. Κλικ ή Space = on_press()");
+    var ctx = canvas.getContext("2d");
+    var bar = el("div", "pyplay__bar");
+    var coords = el("span", "pyplay__coords", "x — · y —");
+    var gridBtn = el("button", "pyplay__tool", "▦ συντεταγμένες");
+    gridBtn.title = "Δείξε / κρύψε το πλέγμα με τις συντεταγμένες";
+    bar.appendChild(coords);
+    bar.appendChild(gridBtn);
+    var targetBtn = null;
+    if (spec.target) {
+      targetBtn = el("button", "pyplay__tool", "◎ στόχος");
+      targetBtn.title = "Δείξε πώς πρέπει να δείχνει (σταματάει το παιχνίδι)";
+      bar.appendChild(targetBtn);
+    }
+    var out = el("pre", "pyplay__out");
+    out.hidden = true;
+    stage.appendChild(canvas);
+    stage.appendChild(el("div", "pyplay__hint", "Κλικ ή Space πάνω στο παιχνίδι = on_press()"));
+    stage.appendChild(bar);
+    stage.appendChild(out);
+
+    grid.appendChild(left);
+    grid.appendChild(stage);
+    box.appendChild(head);
+    box.appendChild(grid);
+    mount(span, box);
+
+    var w = { id: spec.id, box: box, anchor: run, input: code, kind: "game", done: false };
+    (free ? extras : widgets).push(w);
+    w.canvas = canvas;
+
+    var showGrid = false, cmds = null, t = 0, lines = [];
+
+    function redraw(extra) {
+      paint(ctx, cmds || spec.target || [], t);
+      if (showGrid) paintGrid(ctx);
+      if (extra) paintMessage(ctx, extra);
+    }
+    function idle() {
+      cmds = null;
+      if (spec.target) redraw(["ΣΤΟΧΟΣ", "έτσι πρέπει να δείχνει · πάτα ▶"]);
+      else redraw(["▶", "Πάτα «" + run.textContent.replace("▶ ", "") + "»"]);
+    }
+    idle();
+
+    function fit() {
+      code.rows = Math.max(6, code.value.split("\n").length + 1);
+    }
+    fit();
+
+    code.addEventListener("input", function () {
+      fit();
+      store("pyex:code:" + spec.id, code.value === spec.code ? null : code.value);
+    });
+    code.addEventListener("keydown", function (e) {
+      if (e.key === "Tab" && !e.shiftKey) {
+        e.preventDefault();
+        code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
+        code.dispatchEvent(new Event("input"));
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        go();
+      } else if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+        // νέα γραμμή με την ίδια εσοχή (+4 μετά από «:»): λιγότερα λάθη στα κενά
+        var before = code.value.slice(0, code.selectionStart);
+        var line = before.slice(before.lastIndexOf("\n") + 1);
+        var pad = line.match(/^ */)[0];
+        if (/:\s*$/.test(line)) pad += "    ";
+        e.preventDefault();
+        code.setRangeText("\n" + pad, code.selectionStart, code.selectionEnd, "end");
+        code.dispatchEvent(new Event("input"));
+      } else if (e.key === "Backspace" && code.selectionStart === code.selectionEnd) {
+        // το Backspace σβήνει 4 κενά μαζί, αν είμαστε σε εσοχή
+        var b = code.value.slice(0, code.selectionStart);
+        var l = b.slice(b.lastIndexOf("\n") + 1);
+        if (l.length >= 4 && /^ +$/.test(l) && l.length % 4 === 0) {
+          e.preventDefault();
+          code.setRangeText("", code.selectionStart - 4, code.selectionStart, "end");
+          code.dispatchEvent(new Event("input"));
+        }
+      }
+    });
+
+    reset.addEventListener("click", function () {
+      if (live && live.w === w) stopGame();
+      code.value = spec.code;
+      code.dispatchEvent(new Event("input"));
+      result.hidden = true;
+      idle();
+      code.focus();
+    });
+    run.addEventListener("click", go);
+
+    gridBtn.addEventListener("click", function () {
+      showGrid = !showGrid;
+      gridBtn.classList.toggle("is-on", showGrid);
+      if (!(live && live.w === w)) redraw();
+    });
+    if (targetBtn) targetBtn.addEventListener("click", function () {
+      if (live && live.w === w) stopGame();
+      cmds = null;
+      redraw(["ΣΤΟΧΟΣ", "πάτα ▶ για να ξαναπαίξεις"]);
+    });
+
+    canvas.addEventListener("mousemove", function (e) {
+      var r = canvas.getBoundingClientRect();
+      var x = Math.round((e.clientX - r.left) / r.width * GW);
+      var y = Math.round((e.clientY - r.top) / r.height * GH);
+      coords.textContent = "x " + x + " · y " + y;
+    });
+    canvas.addEventListener("mouseleave", function () { coords.textContent = "x — · y —"; });
+
+    function press() {
+      if (live && live.w === w) live.presses++;
+    }
+    canvas.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      canvas.focus({ preventScroll: true });
+      press();
+    });
+    canvas.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // μένουμε μέσα στο παιχνίδι: τα πλήκτρα δεν πάνε στο site
+      e.stopPropagation();
+      if (e.key === " " || e.key === "ArrowUp" || e.key === "w" || e.key === "Enter") {
+        e.preventDefault();
+        if (!e.repeat) press();
+      } else if (e.key === "Escape") {
+        canvas.blur();
+      }
+    });
+
+    function show(ok, message) {
+      result.hidden = false;
+      result.className = "pyex__result " + (ok ? "is-ok" : "is-wrong");
+      var parts = message.split("\n\nΗ Python είπε: ");
+      var html = '<div class="pyex__msg">' + richText(parts[0]) + "</div>";
+      if (parts[1]) html += '<div class="pyex__raw">Η Python είπε: <code>' + esc(parts[1]) + "</code></div>";
+      result.innerHTML = html;
+    }
+
+    function print(text) {
+      if (!text) return;
+      lines = lines.concat(text.replace(/\n$/, "").split("\n")).slice(-6);
+      out.hidden = false;
+      out.textContent = "print:\n" + lines.join("\n");
+    }
+
+    function loop(pyodide) {
+      var frameFn = pyodide.globals.get("game_frame");
+      live = { w: w, presses: 0, acc: 0, last: performance.now(), raf: 0, frameFn: frameFn };
+      box.classList.add("is-running");
+      var me = live;
+      function tick(now) {
+        if (live !== me) return;
+        // η οθόνη του παιχνιδιού κρύφτηκε (άλλη οθόνη στο portal): σταματάμε
+        if (!canvas.isConnected || canvas.offsetParent === null) { stopGame(); return; }
+        me.acc += Math.min(now - me.last, 100);
+        me.last = now;
+        var n = 0;
+        while (me.acc >= STEP && n < 4) {
+          me.acc -= STEP;
+          n++;
+          var res = JSON.parse(frameFn(me.presses));
+          me.presses = 0;
+          t++;
+          print(res.out);
+          if (res.error) {
+            stopGame();
+            show(false, res.error);
+            redraw(["✘ Λάθος", "διάβασε το μήνυμα αριστερά"]);
+            if (!w.done) emit("pyex:wrong", { widget: w });
+            return;
+          }
+          cmds = res.cmds;
+        }
+        if (n) redraw();
+        me.raf = requestAnimationFrame(tick);
+      }
+      me.raf = requestAnimationFrame(tick);
+    }
+
+    function go() {
+      stopGame();
+      run.disabled = true;
+      var label = run.textContent;
+      run.textContent = "⏳ Φορτώνει η Python…";
+      loadPython().then(function (pyodide) {
+        run.textContent = "⏳ Τρέχει…";
+        return new Promise(function (r) { setTimeout(r, 20); }).then(function () {
+          lines = [];
+          out.hidden = true;
+          t = 0;
+          if (!free) {
+            var fn = pyodide.globals.get("game_check_json");
+            var res = JSON.parse(fn(code.value, JSON.stringify(spec)));
+            fn.destroy();
+            if (res.ok) {
+              show(true, CHEERS[Math.floor(Math.random() * CHEERS.length)] +
+                   " Παίξε λίγο με το παιχνίδι σου και μετά πάτα «Συνέχεια».");
+              solved(w, true);
+            } else {
+              show(false, res.message);
+              emit("pyex:wrong", { widget: w });
+            }
+          } else {
+            result.hidden = true;
+          }
+          var start = pyodide.globals.get("game_start");
+          var st = JSON.parse(start(code.value));
+          start.destroy();
+          if (st.error) {
+            if (free) show(false, st.error);
+            redraw(["✘ Λάθος", "διάβασε το μήνυμα αριστερά"]);
+            return;
+          }
+          loop(pyodide);
+          if (/def\s+on_press\s*\(/.test(code.value)) canvas.focus({ preventScroll: true });
+        });
+      }).catch(function (err) {
+        console.error(err);
+        show(false, "Δεν μπόρεσε να φορτώσει η Python. Έλεγξε ότι έχεις internet και ανανέωσε τη σελίδα.");
+      }).then(function () {
+        run.disabled = false;
+        run.textContent = label;
+      });
+    }
+
+    if (!free && recall("pyex:done:" + spec.id)) solved(w, false);
+  }
+
   /* ---------- κατάσταση & εκκίνηση ---------- */
 
   var api = { widgets: widgets, python: "", reset: reset };
@@ -296,7 +716,7 @@
 
   // σβήνει λυμένες ασκήσεις ΚΑΙ κώδικα αυτής της σελίδας
   function reset() {
-    widgets.forEach(function (w) {
+    widgets.concat(extras).forEach(function (w) {
       store("pyex:done:" + w.id, null);
       store("pyex:code:" + w.id, null);
       store("pyquiz:answer:" + w.id, null);
@@ -305,14 +725,16 @@
   }
 
   function init() {
-    var spans = document.querySelectorAll("span.pyex[data-ex], span.pyquiz[data-ex]");
+    var spans = document.querySelectorAll("span.pyex[data-ex], span.pyquiz[data-ex], span.pyplay[data-ex]");
     if (!spans.length) return;
     window.pyex = api;
     spans.forEach(function (s) {
-      if (s.classList.contains("pyex")) exercise(s); else quiz(s);
+      if (s.classList.contains("pyex")) exercise(s);
+      else if (s.classList.contains("pyplay")) game(s);
+      else quiz(s);
     });
     // ξεκινάμε να φορτώνουμε από τώρα, για να μην περιμένουν στο πρώτο «Τρέξε»
-    if (document.querySelector(".pyex")) loadPython();
+    if (document.querySelector(".pyex, .pyplay")) loadPython();
     emit("pyex:ready", { widgets: widgets });
   }
 
