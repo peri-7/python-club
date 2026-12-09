@@ -12,6 +12,7 @@
  *   pyex:ready   {widgets}            — φτιάχτηκαν όλα τα κουτιά
  *   pyex:solved  {widget, fresh}      — λύθηκε μια άσκηση (fresh: μόλις τώρα, όχι
  *                                       από αποθηκευμένη πρόοδο)
+ *   pyex:wrong   {widget}             — λάθος απάντηση
  *   pyex:python  {status}             — άλλαξε η κατάσταση της Python
  * και με το window.pyex = {widgets, python, reset()}.
  */
@@ -139,7 +140,7 @@
     box.appendChild(result);
     mount(span, box);
 
-    var w = { id: spec.id, box: box, anchor: run, kind: "code", done: false };
+    var w = { id: spec.id, box: box, anchor: run, input: code, kind: "code", done: false };
     widgets.push(w);
 
     function fit() {
@@ -205,6 +206,7 @@
             solved(w, true);
           } else {
             show(false, res.message, res.screen);
+            emit("pyex:wrong", { widget: w });
           }
         });
       }).catch(function (err) {
@@ -247,7 +249,7 @@
     box.appendChild(msg);
     mount(span, box);
 
-    var w = { id: spec.id, box: box, anchor: btn, kind: "quiz", done: false };
+    var w = { id: spec.id, box: box, anchor: btn, input: input, kind: "quiz", done: false };
     widgets.push(w);
     var answers = spec.answers.map(normAnswer);
 
@@ -268,6 +270,7 @@
         }
         msg.innerHTML = richText(text);
         msg.className = "pyquiz__msg is-wrong";
+        emit("pyex:wrong", { widget: w });
       }
     }
 

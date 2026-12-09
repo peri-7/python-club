@@ -1,16 +1,24 @@
-/* Portal: η εμφάνιση των σελίδων «Βήμα-βήμα» σαν παιχνίδι με pixel art.
+/* Portal: οι σελίδες «Βήμα-βήμα» γίνονται παιχνίδι σε όλη την οθόνη.
  *
- *   - σκηνή στην κορυφή (νυχτερινός ουρανός, πύλη, ο ήρωας-φίδι) με XP / επίπεδο
- *   - χάρτης με τους «κόσμους» της σελίδας και την πρόοδο του καθενός
- *   - banner πριν από κάθε κόσμο, εφέ όταν λύνεται μια άσκηση ή ένας κόσμος
+ * Όταν ανοίγει η σελίδα, κρύβεται το υπόλοιπο site (μενού, πλαϊνές στήλες) και
+ * το περιεχόμενο του άρθρου μοιράζεται σε «οθόνες», μία τη φορά:
+ *
+ *   χάρτης (αρχική) → κόσμος → οθόνη θεωρίας → οθόνη άσκησης → … → χάρτης
  *
  * Οι κόσμοι δηλώνονται στο Markdown, πάνω στις επικεφαλίδες h2:
  *
  *     ## Μέρος 1: Οι επτά τελεστές { data-world="forest" data-name="Το Δάσος των Τελεστών" }
  *
- * Το data-world διαλέγει εικονίδιο από τα SPRITES παρακάτω. Ό,τι υπάρχει ανάμεσα
- * σε δύο τέτοιες επικεφαλίδες ανήκει στον ίδιο κόσμο.
+ * Το data-world διαλέγει εικονίδιο (SPRITES) και χρώματα φόντου (THEMES).
+ * Πώς χωρίζονται οι οθόνες μέσα σε έναν κόσμο (δες buildSlides):
+ *   - κάθε ### ξεκινάει νέα οθόνη θεωρίας,
+ *   - κάθε άσκηση (!!! example με ```exercise / ```quiz) είναι δική της οθόνη,
+ *     μαζί με τις «??? Βοήθεια» που ακολουθούν,
+ *   - ένα μικρό κομμάτι (επικεφαλίδα + μία παράγραφος/κουτάκι) πριν από μια
+ *     άσκηση κολλάει πάνω της, αντί να γίνει μια σχεδόν άδεια οθόνη.
+ * Ό,τι είναι πριν από τον πρώτο κόσμο εμφανίζεται στον χάρτη («Πώς παίζεται;»).
  *
+ * Χωρίς JavaScript η σελίδα μένει μια κανονική, μεγάλη σελίδα.
  * Οι ασκήσεις και η αποθήκευση είναι στο pyex.js· εδώ μόνο ακούμε τα συμβάντα του.
  * Όλα τα animations σταματάνε με prefers-reduced-motion (δες extra.css).
  */
@@ -293,108 +301,208 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ======================================================================
-     Κόσμοι
+     Χρώματα φόντου ανά κόσμο: ουρανός (3 χρώματα) + λόφοι (2)
      ====================================================================== */
 
-  var worlds = [];   // {h2, key, name, title, widgets, card, banner}
-  var widgets = [];
-  var hud = {};
+  var THEMES = {
+    map:    ["#0B1026", "#1E2A5E", "#43307A", "#2A2F63", "#161B3D"],
+    forest: ["#06141A", "#123B2A", "#2E6B45", "#1B4A2C", "#0C2716"],
+    tower:  ["#140B2B", "#3B2470", "#7A4FA3", "#2A1F4F", "#160F2E"],
+    chest:  ["#140D07", "#3A2614", "#7A5230", "#2B1D12", "#140C06"],
+    key:    ["#06152A", "#123E70", "#2E6FC4", "#0E2D52", "#06172B"],
+    book:   ["#1A1002", "#55380C", "#A8701F", "#3D2808", "#1C1203"],
+    dragon: ["#160303", "#5A0B0B", "#B8401A", "#3A0A0A", "#1A0303"],
+  };
 
-  function collectWorlds() {
-    var heads = Array.prototype.slice.call(document.querySelectorAll(".md-content article h2[data-world]"));
-    worlds = heads.map(function (h2, i) {
-      return {
-        h2: h2, index: i,
-        key: h2.dataset.world,
-        name: h2.dataset.name || h2.textContent,
-        title: h2.textContent.replace(/^.*?:\s*/, ""),
-        widgets: [],
-      };
-    });
-    widgets.forEach(function (w) {
-      for (var i = worlds.length - 1; i >= 0; i--) {
-        // η άσκηση είναι ΜΕΤΑ από την επικεφαλίδα του κόσμου;
-        if (worlds[i].h2.compareDocumentPosition(w.box) & Node.DOCUMENT_POSITION_FOLLOWING) {
-          worlds[i].widgets.push(w);
-          w.world = worlds[i];
-          return;
-        }
-      }
-    });
+  var SAY = {
+    map: "Διάλεξε κόσμο! Αν είναι η πρώτη σου φορά, ξεκίνα από τον Κόσμο 1.",
+    theory: [
+      "Διάβασε με την ησυχία σου και πάτα «Συνέχεια».",
+      "Δοκίμασε το παράδειγμα στο μυαλό σου πριν προχωρήσεις!",
+      "Λίγη θεωρία και μετά μάχη!",
+      "Κράτα το αυτό, θα το χρειαστείς αμέσως μετά.",
+    ],
+    code: "Η σειρά σου! Γράψε στο κουτί και πάτα ▶ Τρέξε & έλεγξε.",
+    quiz: "Σκέψου τι θα τυπώσει, γράψε την απάντηση και πάτα Enter.",
+    solved: ["Μπράβο! Πάτα «Συνέχεια ▶».", "Τέλεια! Πάμε παρακάτω!", "Ουάου! +10 XP!", "Έτσι μπράβο! Συνέχεια!"],
+    wrong: ["Σχεδόν! Διάβασε το μήνυμα κάτω από τον κώδικα.", "Δεν πειράζει! Ξαναδοκίμασε.",
+            "Κόλλησες; Άνοιξε τη Βοήθεια από κάτω.", "Τα λάθη είναι μέρος της μάθησης!"],
+    end: "Τέλος του κόσμου! Πάτα «Συνέχεια» για τον χάρτη.",
+  };
+
+  /* ======================================================================
+     Κατάσταση
+     ====================================================================== */
+
+  var KEY = "pc-game:" + location.pathname;
+  var worlds = [];       // {key, name, title, slides:[], widgets:[], card}
+  var widgets = [];
+  var game, screen, mapView, slideHost, ui = {};
+  var pos = null;        // null = χάρτης, αλλιώς {w, s}
+  var memory = load();   // {last: {w,s}, at: {w: s}}
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || { at: {} }; } catch (e) { return { at: {} }; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) { /* ιδιωτική περιήγηση */ }
   }
 
   function count(list) {
     return list.filter(function (w) { return w.done; }).length;
   }
+  function pick(list, n) { return list[Math.abs(n) % list.length]; }
 
-  /* ---------- σκηνή ---------- */
+  /* ======================================================================
+     Χωρισμός του άρθρου σε οθόνες
+     ====================================================================== */
 
-  function buildHero(article) {
-    var hero = el("div", "pc-hero");
-    var sky = el("div", "pc-hero__sky");
-    var rand = rng(7);
-    for (var i = 0; i < 34; i++) {
-      var star = el("span", "pc-star" + (rand() < 0.3 ? " pc-star--big" : ""));
-      star.style.left = (rand() * 100).toFixed(1) + "%";
-      star.style.top = (rand() * 60).toFixed(1) + "%";
-      star.style.animationDelay = (-rand() * 4).toFixed(2) + "s";
-      sky.appendChild(star);
+  function isExercise(n) {
+    return n.classList && n.classList.contains("admonition") && n.querySelector(".pyex, .pyquiz");
+  }
+  function isHeading(n) { return /^H[1-6]$/.test(n.tagName); }
+  function content(buf) { return buf.filter(function (n) { return !isHeading(n); }).length; }
+
+  function buildSlides(article) {
+    var intro = [];
+    var cur = null, buf = [], last = null;
+
+    function slide(type, nodes) {
+      var el = document.createElement("div");
+      el.className = "pc-slide md-typeset pc-off pc-slide--" + type;
+      nodes.forEach(function (n) { el.appendChild(n); });
+      var sl = { type: type, el: el, world: cur, index: cur.slides.length };
+      cur.slides.push(sl);
+      last = sl;
+      return sl;
     }
-    hero.appendChild(sky);
+    function flush() {
+      if (buf.length) slide("theory", buf);
+      buf = [];
+    }
 
-    var moon = el("div", "pc-hero__moon");
+    Array.prototype.slice.call(article.children).forEach(function (n) {
+      if (n.tagName === "H1") return;
+      if (n.matches("h2[data-world]")) {
+        if (cur) flush();
+        cur = {
+          key: n.dataset.world, index: worlds.length,
+          name: n.dataset.name || n.textContent,
+          title: n.textContent.replace(/^.*?:\s*/, ""),
+          slides: [], widgets: [],
+        };
+        worlds.push(cur);
+        last = null;
+        buf = [n];
+        return;
+      }
+      if (!cur) { intro.push(n); return; }
+      if (isHeading(n)) {
+        // η σύντομη εισαγωγή ενός κόσμου (h2 + μία παράγραφος) πάει με το 1ο βήμα
+        var shortIntro = buf.length && buf[0].tagName === "H2" && content(buf) <= 1;
+        if (content(buf) && !shortIntro) flush();
+        buf.push(n);
+        return;
+      }
+      if (isExercise(n)) {
+        var pre = buf;
+        if (content(buf) > 1) { flush(); pre = []; }
+        buf = [];
+        slide("exercise", pre.concat([n]));
+        return;
+      }
+      // «??? Βοήθεια» / «??? Ψάξε μόνος σου» αμέσως μετά από μια οθόνη: πάνε μαζί της
+      if (n.tagName === "DETAILS" && !buf.length && last) {
+        last.el.appendChild(n);
+        return;
+      }
+      buf.push(n);
+    });
+    if (cur) flush();
+
+    worlds.forEach(function (wd) {
+      wd.slides.forEach(function (sl) {
+        sl.widgets = widgets.filter(function (w) { return sl.el.contains(w.box); });
+        sl.widgets.forEach(function (w) { w.world = wd; w.slide = sl; });
+        wd.widgets = wd.widgets.concat(sl.widgets);
+      });
+    });
+    return intro;
+  }
+
+  /* ======================================================================
+     Σκηνικό: ουρανός, αστέρια, φεγγάρι, λόφοι, κάρβουνα (μόνο στον δράκο)
+     ====================================================================== */
+
+  function buildBackground() {
+    var bg = el("div", "pc-bg");
+    var rand = rng(11);
+    for (var i = 0; i < 48; i++) {
+      var star = el("span", "pc-star" + (rand() < 0.25 ? " pc-star--big" : ""));
+      star.style.left = (rand() * 100).toFixed(1) + "%";
+      star.style.top = (rand() * 55).toFixed(1) + "%";
+      star.style.animationDelay = (-rand() * 4).toFixed(2) + "s";
+      bg.appendChild(star);
+    }
+    for (var j = 0; j < 18; j++) {
+      var ember = el("span", "pc-ember");
+      ember.style.left = (rand() * 100).toFixed(1) + "%";
+      ember.style.animationDelay = (-rand() * 6).toFixed(2) + "s";
+      ember.style.animationDuration = (4 + rand() * 4).toFixed(2) + "s";
+      bg.appendChild(ember);
+    }
+    var moon = el("div", "pc-bg__moon");
     moon.appendChild(sprite([
       "...nnnn...", "..nnnnnn..", ".nnNnnnnn.", "nnnnnnNnnn", "nnNNnnnnnn",
       "nnNNnnnNnn", "nnnnnnnnnn", ".nnnnNnnn.", "..nnnnnn..", "...nnnn...",
-    ], 4));
-    hero.appendChild(moon);
-
-    hero.appendChild(hills(160, 40));
-
-    var stage = el("div", "pc-hero__stage");
-    var torchL = el("div", "pc-hero__torch");
-    torchL.appendChild(sprite(SPRITES.torch, 4));
-    var gate = el("div", "pc-hero__portal");
-    gate.appendChild(portal(16, 24, 6));
-    var hero1 = el("div", "pc-hero__snake");
-    hero1.appendChild(sprite(SPRITES.snake, 5));
-    var torchR = torchL.cloneNode(true);
-    stage.appendChild(torchL);
-    stage.appendChild(gate);
-    stage.appendChild(hero1);
-    stage.appendChild(torchR);
-    hero.appendChild(stage);
-
-    // HUD: επίπεδο, XP, πρόοδος
-    var box = el("div", "pc-hud");
-    box.innerHTML =
-      '<div class="pc-hud__row">' +
-        '<span class="pc-hud__lv">LV <b></b></span>' +
-        '<span class="pc-hud__xp"><b></b> XP</span>' +
-        '<span class="pc-hud__count"></span>' +
-      "</div>" +
-      '<div class="pc-hud__bar"><i></i></div>' +
-      '<div class="pc-hud__py"></div>';
-    hero.appendChild(box);
-    hud.lv = box.querySelector(".pc-hud__lv b");
-    hud.xp = box.querySelector(".pc-hud__xp b");
-    hud.count = box.querySelector(".pc-hud__count");
-    hud.bar = box.querySelector(".pc-hud__bar i");
-    hud.py = box.querySelector(".pc-hud__py");
-
-    var h1 = article.querySelector("h1");
-    if (h1) h1.after(hero); else article.prepend(hero);
-    return hero;
+    ], 5));
+    bg.appendChild(moon);
+    bg.appendChild(hills(200, 40));
+    return bg;
   }
 
-  /* ---------- χάρτης ---------- */
+  function theme(key) {
+    var t = THEMES[key] || THEMES.map;
+    ["--sky1", "--sky2", "--sky3", "--hill0", "--hill1"].forEach(function (v, i) {
+      game.style.setProperty(v, t[i]);
+    });
+    game.dataset.theme = key;
+  }
 
-  function buildMap(after) {
-    var map = el("nav", "pc-map");
-    map.setAttribute("aria-label", "Χάρτης κόσμων");
+  /* ======================================================================
+     Ο χάρτης (αρχική οθόνη)
+     ====================================================================== */
+
+  function buildMap(intro, title) {
+    var view = el("div", "pc-mapview");
+    view.appendChild(el("h1", "pc-mapview__title", title));
+    view.appendChild(el("p", "pc-mapview__sub", "Η αποστολή σου: " + widgets.length +
+      " ασκήσεις, " + worlds.length + " κόσμοι, ένας δράκος."));
+
+    var stage = el("div", "pc-stage");
+    var torch = el("div", "pc-stage__torch");
+    torch.appendChild(sprite(SPRITES.torch, 4));
+    var gate = el("div", "pc-stage__portal");
+    gate.appendChild(portal(16, 24, 5));
+    var snake = el("div", "pc-stage__snake");
+    snake.appendChild(sprite(SPRITES.snake, 4));
+    stage.appendChild(torch);
+    stage.appendChild(gate);
+    stage.appendChild(snake);
+    stage.appendChild(torch.cloneNode(true));
+    view.appendChild(stage);
+
+    var go = el("button", "pc-btn pc-btn--big pc-mapview__go");
+    go.addEventListener("click", function () {
+      var l = memory.last;
+      if (l && worlds[l.w]) open(l.w, l.s); else open(firstOpenWorld(), null);
+    });
+    ui.go = go;
+    view.appendChild(go);
+
+    var grid = el("div", "pc-worlds");
     worlds.forEach(function (wd, i) {
-      var card = el("a", "pc-card");
-      card.href = "#" + (wd.h2.id || "");
+      var card = el("button", "pc-card");
       var art = el("div", "pc-card__art");
       art.appendChild(portal(14, 19, 4));
       var icon = el("div", "pc-card__icon");
@@ -411,90 +519,258 @@
       bar.appendChild(el("i"));
       card.appendChild(bar);
       card.appendChild(el("div", "pc-card__count"));
-      card.addEventListener("click", function (e) {
-        e.preventDefault();
-        wd.banner.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      });
+      card.addEventListener("click", function () { open(i, null); });
       wd.card = card;
-      map.appendChild(card);
+      grid.appendChild(card);
     });
-    after.after(map);
+    view.appendChild(grid);
 
-    var reset = el("button", "pc-reset", "μηδένισε την πρόοδο");
+    if (intro.length) {
+      var how = el("details", "pc-how md-typeset");
+      how.appendChild(el("summary", null, "Πώς παίζεται;"));
+      intro.forEach(function (n) { how.appendChild(n); });
+      if (!memory.last) how.open = true;
+      view.appendChild(how);
+    }
+
+    var reset = el("button", "pc-link", "μηδένισε την πρόοδο");
     reset.addEventListener("click", function () {
       if (window.confirm("Να σβηστούν οι λυμένες ασκήσεις ΚΑΙ ο κώδικάς σου σε αυτή τη σελίδα;")) {
+        try { localStorage.removeItem(KEY); } catch (e) { /* */ }
         window.pyex.reset();
       }
     });
-    map.after(reset);
+    view.appendChild(reset);
+    return view;
   }
 
-  /* ---------- banner κάθε κόσμου ---------- */
+  function firstOpenWorld() {
+    for (var i = 0; i < worlds.length; i++) {
+      if (count(worlds[i].widgets) < worlds[i].widgets.length) return i;
+    }
+    return 0;
+  }
 
-  function buildBanners() {
-    worlds.forEach(function (wd, i) {
-      var b = el("div", "pc-banner");
-      b.id = "kosmos-" + (i + 1);
-      var t1 = el("div", "pc-banner__torch");
-      t1.appendChild(sprite(SPRITES.torch, 3));
-      var icon = el("div", "pc-banner__icon");
-      icon.appendChild(sprite(SPRITES[wd.key] || SPRITES.star, 4));
-      var text = el("div", "pc-banner__text");
-      text.appendChild(el("div", "pc-banner__num", "ΚΟΣΜΟΣ " + (i + 1)));
-      text.appendChild(el("div", "pc-banner__name", wd.name));
-      var cnt = el("div", "pc-banner__count");
-      var t2 = t1.cloneNode(true);
-      b.appendChild(t1);
-      b.appendChild(icon);
-      b.appendChild(text);
-      b.appendChild(cnt);
-      b.appendChild(t2);
-      wd.h2.before(b);
-      wd.banner = b;
-      wd.bannerCount = cnt;
+  /* ======================================================================
+     Το «κέλυφος» του παιχνιδιού: πάνω μπάρα, οθόνη, κάτω μπάρα, ήρωας
+     ====================================================================== */
+
+  function buildShell(exitHref) {
+    game = el("div", "pc-game");
+    game.appendChild(buildBackground());
+
+    var top = el("header", "pc-top");
+    var home = el("button", "pc-btn pc-top__home", "⌂ Χάρτης");
+    home.title = "Πίσω στον χάρτη (Esc)";
+    home.addEventListener("click", showMap);
+    var where = el("div", "pc-top__where");
+    ui.whereIcon = el("div", "pc-top__icon");
+    ui.whereText = el("div", "pc-top__text");
+    ui.whereNum = el("div", "pc-top__num");
+    ui.whereName = el("div", "pc-top__name");
+    ui.whereText.appendChild(ui.whereNum);
+    ui.whereText.appendChild(ui.whereName);
+    where.appendChild(ui.whereIcon);
+    where.appendChild(ui.whereText);
+    ui.segs = el("div", "pc-segs");
+    var stats = el("div", "pc-stats");
+    stats.innerHTML = '<span class="pc-stats__lv">LV <b></b></span>' +
+                      '<span class="pc-stats__xp"><b></b> XP</span>' +
+                      '<span class="pc-stats__count"></span>' +
+                      '<span class="pc-stats__py" title="Python">●</span>';
+    ui.lv = stats.querySelector(".pc-stats__lv b");
+    ui.xp = stats.querySelector(".pc-stats__xp b");
+    ui.count = stats.querySelector(".pc-stats__count");
+    ui.py = stats.querySelector(".pc-stats__py");
+    var exit = el("a", "pc-btn pc-top__exit", "✕");
+    exit.href = exitHref;
+    exit.title = "Έξοδος από το παιχνίδι";
+    top.appendChild(home);
+    top.appendChild(where);
+    top.appendChild(ui.segs);
+    top.appendChild(stats);
+    top.appendChild(exit);
+    ui.home = home;
+    game.appendChild(top);
+
+    screen = el("main", "pc-screen");
+    slideHost = el("div", "pc-slides");
+    screen.appendChild(slideHost);
+    game.appendChild(screen);
+
+    var bottom = el("footer", "pc-bottom");
+    ui.back = el("button", "pc-btn pc-bottom__back", "◀ Πίσω");
+    ui.back.addEventListener("click", back);
+    ui.next = el("button", "pc-btn pc-bottom__next");
+    ui.next.addEventListener("click", next);
+    // ο ήρωας κάθεται στην κάτω μπάρα και μιλάει: έτσι δεν σκεπάζει ποτέ την άσκηση
+    var buddy = el("div", "pc-buddy");
+    buddy.appendChild(sprite(SPRITES.snake, 3));
+    ui.bubble = el("div", "pc-buddy__bubble");
+    ui.bubble.setAttribute("aria-live", "polite");
+    buddy.appendChild(ui.bubble);
+    bottom.appendChild(ui.back);
+    bottom.appendChild(buddy);
+    bottom.appendChild(ui.next);
+    game.appendChild(bottom);
+
+    document.body.appendChild(game);
+  }
+
+  var sayTimer;
+  function say(text) {
+    clearInterval(sayTimer);
+    if (reduceMotion) { ui.bubble.textContent = text; return; }
+    var i = 0;
+    ui.bubble.textContent = "";
+    sayTimer = setInterval(function () {
+      i += 2;
+      ui.bubble.textContent = text.slice(0, i);
+      if (i >= text.length) clearInterval(sayTimer);
+    }, 25);
+  }
+
+  /* ======================================================================
+     Πλοήγηση
+     ====================================================================== */
+
+  function current() { return pos ? worlds[pos.w].slides[pos.s] : null; }
+
+  function showMap() {
+    var sl = current();
+    if (sl) sl.el.classList.add("pc-off");
+    pos = null;
+    game.classList.add("is-map");
+    mapView.classList.remove("pc-off");
+    theme("map");
+    screen.scrollTop = 0;
+    say(SAY.map);
+    update();
+  }
+
+  // s === null: συνέχισε από εκεί που έμεινε σε αυτόν τον κόσμο
+  function open(w, s, dir) {
+    if (s == null) s = memory.at[w] || 0;
+    var wd = worlds[w];
+    s = Math.max(0, Math.min(s, wd.slides.length - 1));
+    var old = current();
+    if (old) old.el.classList.add("pc-off");
+    mapView.classList.add("pc-off");
+    game.classList.remove("is-map");
+    pos = { w: w, s: s };
+    memory.last = pos;
+    memory.at[w] = s;
+    save();
+
+    var sl = wd.slides[s];
+    sl.el.classList.remove("pc-off", "pc-enter", "pc-enter--back");
+    if (!reduceMotion) {
+      void sl.el.offsetWidth;  // ξαναξεκινάει το animation
+      sl.el.classList.add(dir === -1 ? "pc-enter--back" : "pc-enter");
+    }
+    theme(wd.key);
+    screen.scrollTop = 0;
+
+    ui.whereIcon.innerHTML = "";
+    ui.whereIcon.appendChild(sprite(SPRITES[wd.key] || SPRITES.star, 2));
+    ui.whereNum.textContent = "ΚΟΣΜΟΣ " + (w + 1);
+    ui.whereName.textContent = wd.name;
+    buildSegments(wd);
+
+    var unsolved = sl.widgets.filter(function (x) { return !x.done; })[0];
+    if (unsolved) {
+      say(unsolved.kind === "quiz" ? SAY.quiz : SAY.code);
+      // ο κέρσορας μπαίνει κατευθείαν στο κουτί: γράφουν χωρίς να κάνουν κλικ
+      setTimeout(function () { unsolved.input.focus({ preventScroll: true }); }, 50);
+    } else if (sl.widgets.length) {
+      say(pick(SAY.solved, s));
+    } else if (s === wd.slides.length - 1) {
+      say(SAY.end);
+    } else {
+      say(pick(SAY.theory, s));
+    }
+    update();
+  }
+
+  function next() {
+    if (!pos) return;
+    var wd = worlds[pos.w];
+    if (pos.s < wd.slides.length - 1) open(pos.w, pos.s + 1, 1);
+    else {
+      memory.at[pos.w] = 0;
+      memory.last = pos.w + 1 < worlds.length ? { w: pos.w + 1, s: memory.at[pos.w + 1] || 0 } : null;
+      save();
+      showMap();
+    }
+  }
+
+  function back() {
+    if (!pos) return;
+    if (pos.s > 0) open(pos.w, pos.s - 1, -1);
+    else showMap();
+  }
+
+  function buildSegments(wd) {
+    ui.segs.innerHTML = "";
+    wd.slides.forEach(function (sl, i) {
+      var seg = el("button", "pc-seg pc-seg--" + sl.type);
+      seg.title = sl.type === "exercise" ? "Άσκηση" : "Θεωρία";
+      seg.addEventListener("click", function () { open(wd.index, i, i < pos.s ? -1 : 1); });
+      sl.seg = seg;
+      ui.segs.appendChild(seg);
     });
   }
 
-  /* ---------- ενημέρωση ---------- */
+  /* ======================================================================
+     Ενημέρωση ενδείξεων
+     ====================================================================== */
 
   function update() {
     var done = count(widgets), all = widgets.length;
-    hud.lv.textContent = Math.floor(done / PER_LEVEL) + 1;
-    hud.xp.textContent = done * XP_PER;
-    hud.count.innerHTML = '<span class="pc-glyph">★</span> ' + done + "/" + all;
-    hud.bar.style.width = (all ? 100 * done / all : 0) + "%";
+    ui.lv.textContent = Math.floor(done / PER_LEVEL) + 1;
+    ui.xp.textContent = done * XP_PER;
+    ui.count.innerHTML = '<span class="pc-glyph">★</span> ' + done + "/" + all;
+    game.classList.toggle("is-all-done", done === all);
 
-    var current = null;
-    worlds.forEach(function (wd) {
+    var cur = firstOpenWorld();
+    worlds.forEach(function (wd, i) {
       var d = count(wd.widgets), n = wd.widgets.length;
-      var complete = n > 0 && d === n;
       wd.card.classList.toggle("is-started", d > 0);
-      wd.card.classList.toggle("is-complete", complete);
-      wd.card.classList.remove("is-current");
+      wd.card.classList.toggle("is-complete", n > 0 && d === n);
+      wd.card.classList.toggle("is-current", i === cur && done < all);
       wd.card.querySelector(".pc-card__bar i").style.width = (n ? 100 * d / n : 0) + "%";
       wd.card.querySelector(".pc-card__count").textContent = d + "/" + n;
-      wd.banner.classList.toggle("is-complete", complete);
-      wd.bannerCount.innerHTML = '<span class="pc-glyph">' + (complete ? "✔" : "★") + "</span> " + d + "/" + n;
-      if (!complete && !current) current = wd;
     });
-    (current || worlds[worlds.length - 1]).card.classList.add("is-current");
+    var l = memory.last;
+    ui.go.textContent = l && worlds[l.w] ? "▶ Συνέχισε: Κόσμος " + (l.w + 1) : "▶ Ξεκίνα την περιπέτεια";
 
-    floating.querySelector("b").textContent = done + "/" + all;
-    floating.classList.toggle("is-complete", done === all);
-    document.body.classList.toggle("pc-all-done", done === all);
+    if (!pos) return;
+    var wd = worlds[pos.w], sl = current();
+    wd.slides.forEach(function (x, i) {
+      x.seg.classList.toggle("is-done", x.widgets.length > 0 && x.widgets.every(function (w) { return w.done; }));
+      x.seg.classList.toggle("is-seen", i < pos.s);
+      x.seg.classList.toggle("is-here", i === pos.s);
+    });
+    var pending = sl.widgets.some(function (w) { return !w.done; });
+    var lastSlide = pos.s === wd.slides.length - 1;
+    ui.next.textContent = pending ? "Παράλειψη ▶" : lastSlide ? "Στον χάρτη ▶" : "Συνέχεια ▶";
+    ui.next.classList.toggle("is-skip", pending);
+    ui.next.classList.toggle("is-ready", !pending && sl.widgets.length > 0);
   }
 
-  /* ---------- εφέ ---------- */
+  /* ======================================================================
+     Εφέ
+     ====================================================================== */
 
   function burst(anchor) {
     if (reduceMotion || !anchor) return;
     var r = anchor.getBoundingClientRect();
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 14; i++) {
       var p = el("div", "pc-particle");
       p.appendChild(sprite(i % 3 ? SPRITES.sparkle : SPRITES.coin, i % 3 ? 2 : 3));
-      var a = (i / 12) * 2 * Math.PI + Math.random() * 0.4;
-      var dist = 50 + Math.random() * 50;
+      var a = (i / 14) * 2 * Math.PI + Math.random() * 0.4;
+      var dist = 60 + Math.random() * 60;
       p.style.left = x + "px";
       p.style.top = y + "px";
       p.style.setProperty("--dx", Math.cos(a) * dist + "px");
@@ -529,21 +805,6 @@
     setTimeout(function () { t.remove(); }, big ? 6600 : 4400);
   }
 
-  var floating;
-  function buildFloating(target) {
-    floating = el("a", "pc-floating");
-    floating.href = "#";
-    floating.title = "Πρόοδος — πάτα για τον χάρτη";
-    floating.appendChild(sprite(SPRITES.snake, 2));
-    floating.appendChild(el("b"));
-    floating.addEventListener("click", function (e) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    });
-    document.body.appendChild(floating);
-  }
-
-  // οι αποστολές (admonitions) γίνονται χρυσές όταν λυθεί η άσκησή τους
   function markQuest(w) {
     var adm = w.box.closest(".admonition");
     if (adm) adm.classList.add("is-quest-done");
@@ -558,6 +819,27 @@
   }
 
   /* ======================================================================
+     Πληκτρολόγιο: ← → Enter Esc. Δεν αφήνουμε τα πλήκτρα του Material
+     (n/p = άλλη σελίδα, s = αναζήτηση) να μας βγάλουν από το παιχνίδι.
+     ====================================================================== */
+
+  function editable(t) {
+    return t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable);
+  }
+
+  function keys(e) {
+    if (editable(e.target)) {
+      if (e.key === "Escape") e.target.blur();
+      return;
+    }
+    e.stopPropagation();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
+    else if (e.key === "Escape") { showMap(); }
+  }
+
+  /* ======================================================================
      Εκκίνηση
      ====================================================================== */
 
@@ -566,44 +848,65 @@
   function start(list) {
     if (ready) return;
     var article = document.querySelector(".md-content article");
-    if (!article || !document.querySelector("h2[data-world]")) return;
+    if (!article || !article.querySelector("h2[data-world]")) return;
     ready = true;
     widgets = list;
-    document.body.classList.add("pc-portal");
+
+    var h1 = article.querySelector("h1");
+    var title = h1 ? h1.textContent.replace(/,.*$/, "") : document.title;
+    var tab = document.querySelector(".md-tabs__item--active a, .md-tabs__link--active");
+    var exitHref = tab ? tab.href : "../../";
+
+    var intro = buildSlides(article);
+    buildShell(exitHref);
+    mapView = buildMap(intro, title);
+    slideHost.appendChild(mapView);
+    worlds.forEach(function (wd) {
+      wd.slides.forEach(function (sl) { slideHost.appendChild(sl.el); });
+    });
+
+    // από εδώ και πέρα: κρύβεται το site, φωτεινό θέμα στις κάρτες (ευανάγνωστο στην τάξη)
+    document.body.classList.add("pc-game-on");
+    document.body.setAttribute("data-md-color-scheme", "default");
     swordIcon();
-    collectWorlds();
-    var hero = buildHero(article);
-    buildMap(hero);
-    buildBanners();
-    buildFloating(hero);
     widgets.forEach(function (w) { if (w.done) markQuest(w); });
-    hud.py.textContent = window.pyex && window.pyex.python ? "Python: " + window.pyex.python : "";
-    update();
+    pyStatus(window.pyex && window.pyex.python);
+    window.addEventListener("keydown", keys, true);
+    showMap();
 
     document.addEventListener("pyex:solved", function (e) {
       var w = e.detail.widget;
       if (!e.detail.fresh) return;
-      var wasLevel = hud.lv.textContent;
+      var wasLevel = ui.lv.textContent;
       var wd = w.world;
       var wasComplete = wd && wd.card.classList.contains("is-complete");
       markQuest(w);
       update();
       burst(w.anchor);
-      var all = count(widgets) === widgets.length;
-      if (all) {
+      say(pick(SAY.solved, count(widgets)));
+      // Enter = συνέχεια, χωρίς να ψάχνουν το κουμπί
+      setTimeout(function () { ui.next.focus({ preventScroll: true }); }, 60);
+      if (count(widgets) === widgets.length) {
         toast(SPRITES.dragon, "Νίκησες τον δράκο! 🏆",
               "Έλυσες ΟΛΕΣ τις ασκήσεις. Είσαι έτοιμος/η για το φυλλάδιο.", true);
       } else if (wd && !wasComplete && wd.card.classList.contains("is-complete")) {
         toast(SPRITES.chest, "Κόσμος " + (wd.index + 1) + " ✔", "«" + wd.name + "»: όλες οι αποστολές έγιναν!");
-      } else if (hud.lv.textContent !== wasLevel) {
-        toast(SPRITES.star, "LEVEL UP! → LV " + hud.lv.textContent, "Συνέχισε έτσι!");
+      } else if (ui.lv.textContent !== wasLevel) {
+        toast(SPRITES.star, "Νέο επίπεδο: LV " + ui.lv.textContent, "Συνέχισε έτσι!");
       }
+    });
+    document.addEventListener("pyex:wrong", function (e) {
+      say(pick(SAY.wrong, Math.floor(Math.random() * 4)));
     });
   }
 
-  document.addEventListener("pyex:python", function (e) {
-    if (hud.py) hud.py.textContent = "Python: " + e.detail.status;
-  });
+  // πράσινη τελίτσα = η Python είναι έτοιμη, κίτρινη = φορτώνει, κόκκινη = πρόβλημα
+  function pyStatus(text) {
+    if (!ui.py || !text) return;
+    ui.py.title = "Python: " + text;
+    ui.py.dataset.state = /έτοιμη/.test(text) ? "ok" : /φορτώνει/.test(text) ? "wait" : "bad";
+  }
+  document.addEventListener("pyex:python", function (e) { pyStatus(e.detail.status); });
   document.addEventListener("pyex:ready", function (e) { start(e.detail.widgets); });
   if (window.pyex) start(window.pyex.widgets);
 })();

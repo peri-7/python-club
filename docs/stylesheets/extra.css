@@ -497,60 +497,49 @@
 }
 
 /* ==========================================================================
-   Portal: οι σελίδες «Βήμα-βήμα» σαν παιχνίδι με pixel art.
-   Τα στοιχεία τα φτιάχνει το docs/javascripts/portal.js (body.pc-portal).
+   Portal: οι σελίδες «Βήμα-βήμα» ως παιχνίδι σε όλη την οθόνη.
+   Τα στοιχεία τα φτιάχνει το docs/javascripts/portal.js.
    ========================================================================== */
 :root {
   --pc-pixel: "Press Start 2P", monospace;
   --pc-night-1: #0B1026;
   --pc-night-2: #1E2A5E;
-  --pc-night-3: #43307A;
   --pc-magic:   #8B5CF6;
   --pc-gold:    #F2B807;
+  --pc-paper:   #FFFDF6;
 }
 
-.pc-sprite {
-  display: block;
-  image-rendering: pixelated;
-  overflow: visible;
-}
-
-/* ---------- κίνηση στα sprites ---------- */
-.pc-tongue { animation: pc-blink 2.2s steps(1) infinite; }
-.pc-flame  { animation: pc-flicker .35s steps(1) infinite; }
-.pc-glint  { animation: pc-glint 1.6s steps(1) infinite; }
-
-@keyframes pc-blink   { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
-@keyframes pc-flicker { 0% { opacity: 1; } 50% { opacity: .55; } }
-@keyframes pc-glint   { 0%, 70% { fill: #FFE680; } 71%, 100% { fill: #FFFFFF; } }
-@keyframes pc-bob     { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-
-/* η σπείρα της πύλης: 3 «χέρια» με διαφορά φάσης = περιστροφή */
-.pc-sw0, .pc-sw1, .pc-sw2 { animation: pc-swirl 1.2s steps(1) infinite; }
-.pc-sw1 { animation-delay: -.4s; }
-.pc-sw2 { animation-delay: -.8s; }
-@keyframes pc-swirl {
-  0%      { fill: #8B5CF6; }
-  33.3%   { fill: #7FDBFF; }
-  66.6%   { fill: #3B1F8F; }
-}
-@keyframes pc-swirl-gold {
-  0%      { fill: #F9D649; }
-  33.3%   { fill: #FFF3A6; }
-  66.6%   { fill: #D9A514; }
-}
-
-/* ---------- σκηνή ---------- */
-.md-typeset .pc-hero {
-  position: relative;
-  height: 15rem;
-  margin: 0 0 1.2rem;
+/* ---------- το site κρύβεται ---------- */
+body.pc-game-on {
   overflow: hidden;
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--pc-night-1) 0%, var(--pc-night-2) 55%, var(--pc-night-3) 100%);
-  box-shadow: 0 0 0 3px #0B1026, 6px 6px 0 3px rgba(11, 16, 38, .25);
 }
-.pc-hero__sky { position: absolute; inset: 0; }
+body.pc-game-on > .md-header,
+body.pc-game-on > .md-container,
+body.pc-game-on > .md-dialog,
+body.pc-game-on > .md-skip,
+body.pc-game-on > .md-banner {
+  display: none !important;
+}
+
+.pc-game {
+  --sky1: #0B1026; --sky2: #1E2A5E; --sky3: #43307A; --hill0: #2A2F63; --hill1: #161B3D;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  color: #FFFFFF;
+  font-family: "Nunito", sans-serif;
+}
+
+/* ---------- σκηνικό ---------- */
+.pc-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%);
+}
 .pc-star {
   position: absolute;
   width: 2px;
@@ -565,133 +554,261 @@
 }
 @keyframes pc-twinkle { 0%, 80% { opacity: 1; } 81%, 100% { opacity: .2; } }
 
-.pc-hero__moon {
+.pc-ember {
+  display: none;
   position: absolute;
-  top: 1.2rem;
-  right: 1.6rem;
-  filter: drop-shadow(0 0 10px rgba(255, 244, 214, .5));
+  bottom: -10px;
+  width: 4px;
+  height: 4px;
+  background: #FF9F1C;
+  box-shadow: 0 0 6px #FF4D2E;
+  animation: pc-ember 6s linear infinite;
+}
+.pc-game[data-theme="dragon"] .pc-ember { display: block; }
+.pc-game[data-theme="dragon"] .pc-star,
+.pc-game[data-theme="dragon"] .pc-bg__moon { display: none; }
+@keyframes pc-ember {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translate(30px, -90vh); opacity: 0; }
 }
 
+.pc-bg__moon {
+  position: absolute;
+  top: 5rem;
+  right: 6%;
+  filter: drop-shadow(0 0 14px rgba(255, 244, 214, .5));
+}
 .pc-hills {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 7rem;
+  height: 30vh;
 }
-.pc-hill0 { fill: #2A2F63; }
-.pc-hill1 { fill: #161B3D; }
+.pc-hill0 { fill: var(--hill0); }
+.pc-hill1 { fill: var(--hill1); }
 
-.pc-hero__stage {
-  position: absolute;
-  left: 50%;
-  bottom: .6rem;
-  transform: translateX(-50%);
+/* ---------- sprites ---------- */
+.pc-sprite {
+  display: block;
+  image-rendering: pixelated;
+  overflow: visible;
+}
+.pc-tongue { animation: pc-blink 2.2s steps(1) infinite; }
+.pc-flame  { animation: pc-flicker .35s steps(1) infinite; }
+.pc-glint  { animation: pc-glint 1.6s steps(1) infinite; }
+@keyframes pc-blink   { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@keyframes pc-flicker { 0% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes pc-glint   { 0%, 70% { fill: #FFE680; } 71%, 100% { fill: #FFFFFF; } }
+@keyframes pc-bob     { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+.pc-sw0, .pc-sw1, .pc-sw2 { animation: pc-swirl 1.2s steps(1) infinite; }
+.pc-sw1 { animation-delay: -.4s; }
+.pc-sw2 { animation-delay: -.8s; }
+@keyframes pc-swirl      { 0% { fill: #8B5CF6; } 33.3% { fill: #7FDBFF; } 66.6% { fill: #3B1F8F; } }
+@keyframes pc-swirl-gold { 0% { fill: #F9D649; } 33.3% { fill: #FFF3A6; } 66.6% { fill: #D9A514; } }
+
+/* ---------- κουμπιά ---------- */
+.pc-btn {
+  padding: .55rem .9rem;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .75rem;
+  color: #FFFFFF !important;
+  background: rgba(11, 16, 38, .7);
+  border: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .35), 3px 3px 0 2px rgba(0, 0, 0, .35);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .1s steps(2);
+}
+.pc-btn:hover, .pc-btn:focus-visible {
+  transform: translate(-1px, -1px);
+  box-shadow: 0 0 0 2px #FFFFFF, 4px 4px 0 2px rgba(0, 0, 0, .35);
+  outline: none;
+}
+.pc-btn:active { transform: translate(1px, 1px); }
+.pc-btn--big {
+  padding: .8rem 1.6rem;
+  font-size: .95rem;
+  background: var(--pc-magic);
+  box-shadow: 0 0 0 3px #FFFFFF, 5px 5px 0 3px rgba(0, 0, 0, .35);
+}
+.pc-link {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, .6);
+  font-size: .62rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- πάνω μπάρα ---------- */
+.pc-top {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 1rem;
+  padding: .6rem 1rem;
+  background: rgba(5, 8, 20, .55);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .3);
 }
-.pc-hero__portal {
-  filter: drop-shadow(0 0 14px rgba(139, 92, 246, .8));
+.pc-game.is-map .pc-top__home,
+.pc-game.is-map .pc-top__where,
+.pc-game.is-map .pc-segs { visibility: hidden; }
+.pc-top__where {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
 }
-.pc-hero__snake .pc-sprite {
-  animation: pc-bob 1s steps(1) infinite;
-}
-.pc-hero__torch {
-  margin-bottom: .2rem;
-  filter: drop-shadow(0 0 8px rgba(255, 159, 28, .8));
-}
-.pc-all-done .pc-hero__portal .pc-sw0,
-.pc-all-done .pc-hero__portal .pc-sw1,
-.pc-all-done .pc-hero__portal .pc-sw2 { animation-name: pc-swirl-gold; }
-
-/* HUD */
-.md-typeset .pc-hud {
-  position: absolute;
-  top: .8rem;
-  left: .8rem;
-  min-width: 12rem;
-  padding: .55rem .7rem;
-  background: rgba(11, 16, 38, .78);
-  box-shadow: 0 0 0 2px #FFFFFF33;
-  color: #FFFFFF;
-  font-family: var(--pc-pixel);
+.pc-top__num {
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
   font-size: .5rem;
-  line-height: 1.6;
+  letter-spacing: .12em;
+  color: #C4B5FD;
 }
-.pc-hud__row {
+.pc-top__name {
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-segs {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 4rem;
+}
+.pc-seg {
+  flex: 1;
+  height: 8px;
+  padding: 0;
+  border: none;
+  background: rgba(255, 255, 255, .18);
+  cursor: pointer;
+}
+.pc-seg--exercise { height: 12px; background: rgba(255, 255, 255, .3); }
+.pc-seg.is-seen { background: rgba(255, 255, 255, .5); }
+.pc-seg.is-done { background: var(--pc-gold); }
+.pc-seg.is-here { box-shadow: 0 0 0 2px #FFFFFF; }
+.pc-seg:hover   { background: #C4B5FD; }
+.pc-stats {
   display: flex;
   gap: .9rem;
   align-items: baseline;
+  font-family: var(--pc-pixel);
+  font-size: .5rem;
+  white-space: nowrap;
 }
-.pc-hud__lv b { color: var(--pc-gold); font-size: .75rem; }
-.pc-hud__xp b { color: #7FDBFF; }
-.pc-hud__bar {
-  height: 8px;
-  margin: .4rem 0 .3rem;
-  background: #2A2F63;
-  box-shadow: 0 0 0 2px #0B1026;
-}
-.pc-hud__bar i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: repeating-linear-gradient(90deg, var(--pc-gold) 0 6px, #FFD84D 6px 8px);
-  transition: width .5s steps(8);
-}
-.pc-hud__py {
-  font-family: "Nunito", sans-serif;
-  font-size: .6rem;
-  opacity: .75;
-}
+.pc-stats__lv b { color: var(--pc-gold); font-size: .75rem; }
+.pc-stats__xp b { color: #7FDBFF; }
+.pc-top__exit { padding: .45rem .7rem; }
 
-/* ---------- χάρτης κόσμων ---------- */
-.md-typeset .pc-map {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.8rem, 1fr));
-  gap: 1rem;
-  margin: 0 0 .4rem;
+/* ---------- κεντρική οθόνη ---------- */
+.pc-screen {
+  overflow-y: auto;
+  padding: 1.5rem 1rem 2rem;
+  scrollbar-color: rgba(255, 255, 255, .3) transparent;
 }
-.md-typeset a.pc-card {
+.pc-off { display: none !important; }
+
+/* η κάρτα κάθε οθόνης: χαρτί πάνω στο σκηνικό, ευανάγνωστο */
+.md-typeset.pc-slide {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.4rem 1.8rem 1.6rem;
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+  font-size: .85rem;
+  box-shadow: 0 0 0 4px #0B1026, 0 0 0 7px rgba(255, 255, 255, .25), 10px 10px 0 7px rgba(0, 0, 0, .3);
+}
+.md-typeset.pc-slide > :first-child { margin-top: 0; }
+.md-typeset.pc-slide h2 { margin-top: 0; }
+.md-typeset.pc-slide h2 + h3 { margin-top: 1rem; }
+.pc-enter       { animation: pc-in .3s steps(5) both; }
+.pc-enter--back { animation: pc-in-back .3s steps(5) both; }
+@keyframes pc-in      { from { transform: translateX(40px); opacity: 0; } }
+@keyframes pc-in-back { from { transform: translateX(-40px); opacity: 0; } }
+
+/* ---------- χάρτης ---------- */
+.pc-mapview {
+  max-width: 58rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.pc-mapview__title {
+  margin: .5rem 0 .3rem;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 2.2rem;
+  color: #F9D649;
+  -webkit-text-stroke: .08rem #D9A514;
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, .35);
+}
+.pc-mapview__sub {
+  margin: 0 0 1rem;
+  font-size: .85rem;
+  opacity: .85;
+}
+.pc-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.pc-stage__portal { filter: drop-shadow(0 0 16px rgba(139, 92, 246, .85)); }
+.pc-stage__torch { filter: drop-shadow(0 0 8px rgba(255, 159, 28, .8)); }
+.pc-game.is-all-done .pc-stage__portal .pc-sw0,
+.pc-game.is-all-done .pc-stage__portal .pc-sw1,
+.pc-game.is-all-done .pc-stage__portal .pc-sw2 { animation-name: pc-swirl-gold; }
+.pc-mapview__go { margin-bottom: 1.8rem; }
+
+.pc-worlds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+}
+.pc-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.6rem .5rem .7rem;
+  padding: 1.6rem .5rem .8rem;
+  color: #FFFFFF;
+  font: inherit;
   text-align: center;
-  color: var(--md-default-fg-color);
-  background: var(--pc-surface);
-  border: 2px solid var(--pc-border);
-  border-radius: 4px;
-  box-shadow: 4px 4px 0 var(--pc-border);
-  transition: transform .15s steps(2), box-shadow .15s steps(2);
+  background: rgba(11, 16, 38, .72);
+  border: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .25), 5px 5px 0 2px rgba(0, 0, 0, .35);
+  cursor: pointer;
+  transition: transform .12s steps(2);
 }
-.md-typeset a.pc-card:hover,
-.md-typeset a.pc-card:focus {
+.pc-card:hover, .pc-card:focus-visible {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--pc-magic);
-  border-color: var(--pc-magic);
+  box-shadow: 0 0 0 2px var(--pc-magic), 7px 7px 0 2px rgba(0, 0, 0, .35);
+  outline: none;
 }
-.pc-card__art {
-  position: relative;
-  margin-bottom: .4rem;
-}
-.pc-card__art .pc-portal {
-  filter: grayscale(.85) opacity(.6);
-}
-.pc-card.is-started .pc-card__art .pc-portal {
-  filter: drop-shadow(0 0 6px rgba(139, 92, 246, .7));
-}
-.pc-card.is-complete .pc-card__art .pc-portal {
-  filter: drop-shadow(0 0 8px rgba(242, 184, 7, .9));
-}
+.pc-card.is-current  { box-shadow: 0 0 0 3px var(--pc-magic), 5px 5px 0 3px rgba(0, 0, 0, .35); }
+.pc-card.is-complete { box-shadow: 0 0 0 3px var(--pc-gold), 5px 5px 0 3px rgba(0, 0, 0, .35); }
+.pc-card__art { position: relative; margin-bottom: .45rem; }
+.pc-card__art .pc-portal { filter: grayscale(.85) opacity(.55); }
+.pc-card.is-started  .pc-card__art .pc-portal { filter: drop-shadow(0 0 6px rgba(139, 92, 246, .8)); }
+.pc-card.is-complete .pc-card__art .pc-portal { filter: drop-shadow(0 0 8px rgba(242, 184, 7, .9)); }
 .pc-card.is-complete .pc-sw0,
 .pc-card.is-complete .pc-sw1,
 .pc-card.is-complete .pc-sw2 { animation-name: pc-swirl-gold; }
 .pc-card:not(.is-started) .pc-sw0,
 .pc-card:not(.is-started) .pc-sw1,
 .pc-card:not(.is-started) .pc-sw2 { animation-play-state: paused; }
-
 .pc-card__icon {
   position: absolute;
   left: 50%;
@@ -703,136 +820,158 @@
   display: none;
   position: absolute;
   left: 50%;
-  top: -1.45rem;
+  top: -1.5rem;
   transform: translateX(-50%);
 }
 .pc-card.is-current .pc-card__marker { display: block; }
 .pc-card.is-current .pc-card__marker .pc-sprite { animation: pc-bob .8s steps(1) infinite; }
-.pc-card.is-current {
-  border-color: var(--pc-magic);
-}
 .pc-card__num {
   font-family: "Comfortaa", "Nunito", sans-serif;
   font-weight: 700;
-  font-size: .55rem;
-  color: var(--pc-magic);
-  letter-spacing: .05em;
+  font-size: .52rem;
+  letter-spacing: .12em;
+  color: #C4B5FD;
 }
 .pc-card__name {
   margin-top: .25rem;
   font-family: "Comfortaa", "Nunito", sans-serif;
   font-weight: 700;
-  font-size: .66rem;
+  font-size: .7rem;
   line-height: 1.3;
-  color: var(--pc-heading);
 }
 .pc-card__title {
-  margin-top: .15rem;
-  font-size: .58rem;
+  margin: .15rem 0 .55rem;
+  font-size: .6rem;
   line-height: 1.3;
-  opacity: .7;
+  opacity: .65;
 }
 .pc-card__bar {
   width: 85%;
   height: 6px;
   margin-top: auto;
-  background: var(--pc-border);
-  box-shadow: 0 0 0 1px var(--pc-border);
+  background: rgba(255, 255, 255, .18);
 }
-.pc-card__title { margin-bottom: .5rem; }
 .pc-card__bar i {
   display: block;
   height: 100%;
   width: 0;
   background: var(--pc-magic);
-  transition: width .4s steps(6);
 }
 .pc-card.is-complete .pc-card__bar i { background: var(--pc-gold); }
 .pc-card__count {
-  margin-top: .35rem;
+  margin-top: .4rem;
   font-family: var(--pc-pixel);
   font-size: .45rem;
 }
-.pc-card.is-complete .pc-card__count::before { content: "✔ "; color: var(--pc-ok); font-family: "Nunito", sans-serif; font-size: 1.3em; }
-
-.md-typeset .pc-reset {
-  display: block;
-  margin: .2rem 0 1.5rem auto;
-  background: none;
-  border: none;
-  color: var(--md-typeset-a-color);
-  font-size: .62rem;
-  cursor: pointer;
-  text-decoration: underline;
-  opacity: .8;
+.pc-card.is-complete .pc-card__count::before {
+  content: "✔ ";
+  color: #5FD08F;
+  font-family: "Nunito", sans-serif;
+  font-size: 1.3em;
 }
 
-/* ---------- banner κάθε κόσμου ---------- */
-.md-typeset .pc-banner {
+.md-typeset.pc-how {
+  max-width: 40rem;
+  margin: 0 auto 1rem;
+  text-align: left;
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 0 0 3px #0B1026, 6px 6px 0 3px rgba(0, 0, 0, .3);
+}
+.md-typeset.pc-how > summary {
+  padding: .6rem 1rem;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+.md-typeset.pc-how > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+
+/* ---------- κάτω μπάρα ---------- */
+.pc-bottom {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin: 3rem 0 0;
   padding: .7rem 1rem;
-  scroll-margin-top: 5rem;
-  color: #FFFFFF;
-  background:
-    linear-gradient(90deg, rgba(139, 92, 246, .35), transparent 60%),
-    linear-gradient(180deg, var(--pc-night-2), var(--pc-night-1));
-  border-radius: 4px;
-  box-shadow: 0 0 0 3px #0B1026, 5px 5px 0 3px rgba(11, 16, 38, .2);
+  background: rgba(5, 8, 20, .55);
 }
-.md-typeset .pc-banner + h2 { margin-top: 1.2rem; }
-.pc-banner__torch { filter: drop-shadow(0 0 6px rgba(255, 159, 28, .8)); }
-.pc-banner__torch:last-child { margin-left: .2rem; }
-.pc-banner__icon { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .25)); }
-.pc-banner__text { flex: 1; }
-.pc-banner__num {
+.pc-game.is-map .pc-bottom__back,
+.pc-game.is-map .pc-bottom__next { visibility: hidden; }
+.pc-bottom__next {
+  min-width: 10rem;
+  background: var(--pc-magic);
+}
+.pc-bottom__next.is-skip {
+  min-width: 0;
+  background: rgba(11, 16, 38, .7);
+  font-size: .65rem;
+  opacity: .8;
+}
+.pc-bottom__next.is-ready {
+  background: var(--pc-gold);
+  color: #0B1026 !important;
+  animation: pc-pulse 1s steps(2) infinite;
+}
+@keyframes pc-pulse {
+  50% { box-shadow: 0 0 0 4px #FFFFFF, 3px 3px 0 4px rgba(0, 0, 0, .35); }
+}
+
+/* ---------- ο ήρωας που μιλάει (μέσα στην κάτω μπάρα) ---------- */
+.pc-buddy {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: .6rem;
+  min-width: 0;
+  margin-top: -1.6rem;   /* το φίδι «πατάει» πάνω στη μπάρα */
+}
+.pc-buddy .pc-sprite { flex: none; animation: pc-bob 1s steps(1) infinite; }
+.pc-buddy__bubble {
+  position: relative;
+  max-width: 26rem;
+  margin-bottom: .2rem;
+  padding: .45rem .7rem;
+  color: var(--pc-ink);
+  background: #FFFFFF;
   font-family: "Comfortaa", "Nunito", sans-serif;
   font-weight: 700;
-  font-size: .6rem;
-  letter-spacing: .12em;
-  color: #C4B5FD;
+  font-size: .62rem;
+  line-height: 1.45;
+  box-shadow: 0 0 0 3px #0B1026, 4px 4px 0 3px rgba(0, 0, 0, .3);
 }
-.pc-banner__name {
-  margin-top: .3rem;
-  font-family: "Comfortaa", "Nunito", sans-serif;
-  font-weight: 700;
-  font-size: .95rem;
+.pc-buddy__bubble:empty { visibility: hidden; }
+.pc-buddy__bubble::after {
+  content: "";
+  position: absolute;
+  left: -9px;
+  bottom: 8px;
+  width: 6px;
+  height: 6px;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px #0B1026;
 }
-.pc-banner__count {
-  padding: .35rem .5rem;
-  font-family: var(--pc-pixel);
-  font-size: .5rem;
-  background: rgba(0, 0, 0, .35);
-  box-shadow: 0 0 0 2px #FFFFFF33;
-}
-.md-typeset .pc-banner.is-complete {
-  box-shadow: 0 0 0 3px var(--pc-gold), 5px 5px 0 3px rgba(242, 184, 7, .3);
-}
-.pc-banner.is-complete .pc-banner__count { color: var(--pc-gold); }
+.pc-stage__snake .pc-sprite { animation: pc-bob 1s steps(1) infinite; }
+.pc-stats__py { font-family: "Nunito", sans-serif; font-size: .8rem; color: #F2B807; }
+.pc-stats__py[data-state="ok"]  { color: #5FD08F; }
+.pc-stats__py[data-state="bad"] { color: #F08A78; }
 
 /* ---------- οι ασκήσεις ως «αποστολές» ---------- */
-.pc-portal .md-typeset .admonition.example {
+.pc-slide .admonition.example {
   border-color: var(--pc-border);
   border-left-color: var(--pc-magic);
 }
-.pc-portal .md-typeset .admonition.example > .admonition-title {
+.pc-slide .admonition.example > .admonition-title {
   background: rgba(139, 92, 246, .1);
 }
-.pc-portal .md-typeset .admonition.example > .admonition-title::before {
+.pc-slide .admonition.example > .admonition-title::before {
   background-color: var(--pc-magic);
 }
-.pc-portal .md-typeset .admonition.example.is-quest-done {
-  border-left-color: var(--pc-gold);
-}
-.pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title {
-  background: rgba(242, 184, 7, .16);
-}
-.pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title::before {
-  background-color: var(--pc-gold);
-}
-.pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title::after {
+.pc-slide .admonition.example.is-quest-done { border-left-color: var(--pc-gold); }
+.pc-slide .admonition.example.is-quest-done > .admonition-title { background: rgba(242, 184, 7, .16); }
+.pc-slide .admonition.example.is-quest-done > .admonition-title::before { background-color: var(--pc-gold); }
+.pc-slide .admonition.example.is-quest-done > .admonition-title::after {
   content: "+10 XP";
   float: right;
   font-family: var(--pc-pixel);
@@ -840,14 +979,11 @@
   line-height: 2.2;
   color: #B7860B;
 }
-[data-md-color-scheme="slate"] .pc-portal .md-typeset .admonition.example.is-quest-done > .admonition-title::after {
-  color: var(--pc-gold);
-}
 
 /* ---------- εφέ ---------- */
 .pc-particle {
   position: fixed;
-  z-index: 10;
+  z-index: 20;
   pointer-events: none;
   transform: translate(-50%, -50%);
   animation: pc-fly .9s cubic-bezier(.2, .7, .4, 1) forwards;
@@ -857,7 +993,7 @@
 }
 .pc-xp-float {
   position: fixed;
-  z-index: 10;
+  z-index: 20;
   pointer-events: none;
   transform: translate(-50%, -50%);
   font-family: var(--pc-pixel);
@@ -866,15 +1002,13 @@
   text-shadow: 2px 2px 0 #0B1026, -2px 0 0 #0B1026, 0 -2px 0 #0B1026;
   animation: pc-rise 1.3s steps(12) forwards;
 }
-@keyframes pc-rise {
-  to { transform: translate(-50%, -260%); opacity: 0; }
-}
+@keyframes pc-rise { to { transform: translate(-50%, -260%); opacity: 0; } }
 
 .pc-toast {
   position: fixed;
-  z-index: 11;
+  z-index: 21;
   left: 50%;
-  top: 5.5rem;
+  top: 4.5rem;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -898,47 +1032,9 @@
   line-height: 1.4;
   color: var(--pc-gold);
 }
-.pc-toast__text {
-  margin-top: .2rem;
-  font-size: .72rem;
-}
+.pc-toast__text { margin-top: .2rem; font-size: .72rem; }
 .pc-toast--big { top: 40%; padding: 1.3rem 1.6rem; }
 .pc-toast--big .pc-toast__title { font-size: 1.05rem; }
-
-.pc-floating {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  padding: .45rem .7rem;
-  background: var(--pc-night-1);
-  box-shadow: 0 0 0 3px var(--pc-magic), 4px 4px 0 3px rgba(0, 0, 0, .25);
-  color: #FFFFFF !important;
-  font-family: var(--pc-pixel);
-  font-size: .55rem;
-}
-.pc-floating b { font-weight: 400; }
-.pc-floating.is-complete { box-shadow: 0 0 0 3px var(--pc-gold), 4px 4px 0 3px rgba(0, 0, 0, .25); }
-
-/* κινητό / μισή οθόνη */
-@media screen and (max-width: 44em) {
-  .md-typeset .pc-hero { height: 13rem; }
-  .pc-hero__stage { transform: translateX(-50%) scale(.75); transform-origin: bottom center; }
-  .pc-hero__moon { display: none; }
-  .md-typeset .pc-banner { gap: .6rem; }
-  .pc-banner__torch { display: none; }
-}
-
-/* όποιος έχει ζητήσει λιγότερη κίνηση στο λειτουργικό του: τίποτα δεν κουνιέται */
-@media (prefers-reduced-motion: reduce) {
-  .pc-sprite, .pc-sprite *, .pc-star, .pc-toast, .pc-hud__bar i, .pc-card__bar i, .md-typeset a.pc-card {
-    animation: none !important;
-    transition: none !important;
-  }
-}
 
 /* σύμβολα που δεν έχει η γραμματοσειρά pixel (★ ✔) */
 .pc-glyph {
@@ -946,4 +1042,29 @@
   font-size: 1.4em;
   line-height: 0;
   vertical-align: -.1em;
+}
+
+/* ---------- μικρή οθόνη / μισή οθόνη ---------- */
+@media screen and (max-width: 50em) {
+  .pc-top { gap: .5rem; flex-wrap: wrap; }
+  .pc-top__where { display: none; }
+  .pc-stats { margin-left: auto; }
+  .pc-segs { order: 5; flex-basis: 100%; }
+  .pc-worlds { grid-template-columns: repeat(2, 1fr); }
+  .pc-buddy .pc-sprite { display: none; }
+  .pc-buddy { margin-top: 0; }
+  .pc-bottom__next { min-width: 0; }
+  .pc-stats { gap: .5rem; }
+  .pc-bg__moon { display: none; }
+  .md-typeset.pc-slide { padding: 1rem; }
+  .pc-mapview__title { font-size: 1.6rem; }
+}
+
+/* όποιος έχει ζητήσει λιγότερη κίνηση στο λειτουργικό του: τίποτα δεν κουνιέται */
+@media (prefers-reduced-motion: reduce) {
+  .pc-game *, .pc-toast, .pc-toast * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pc-ember { display: none !important; }
 }
