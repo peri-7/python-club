@@ -1198,6 +1198,100 @@ body.pc-game-on > .md-banner {
   cursor: pointer;
 }
 
+/* ---------- «συνέχισε από την προηγούμενη φορά»: τεστ και κωδικός ---------- */
+
+/* το «??? checkpoint» (τεστ ενός κόσμου), όπως φαίνεται χωρίς το portal */
+:root {
+  --md-admonition-icon--checkpoint: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>');
+}
+.md-typeset .admonition.checkpoint,
+.md-typeset details.checkpoint { border-color: #D9A514; }
+.md-typeset .checkpoint > .admonition-title,
+.md-typeset .checkpoint > summary { background-color: rgba(249, 214, 73, .18); }
+.md-typeset .checkpoint > .admonition-title::before,
+.md-typeset .checkpoint > summary::before {
+  background-color: #D9A514;
+  -webkit-mask-image: var(--md-admonition-icon--checkpoint);
+          mask-image: var(--md-admonition-icon--checkpoint);
+}
+
+/* στον χάρτη: κάρτα κόσμου + «⚡ Το έχω ξανακάνει» από κάτω */
+.pc-cell {
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+}
+.pc-cell > .pc-card { flex: 1; }
+.pc-cell__test {
+  padding: .4rem .5rem;
+  font-size: .6rem;
+}
+.pc-cell__test:hover, .pc-cell__test:focus-visible { background: var(--pc-gold); color: #1A1530 !important; }
+
+/* η οθόνη του τεστ: χρυσό πλαίσιο */
+.md-typeset.pc-slide--test {
+  box-shadow: 0 0 0 4px #0B1026, 0 0 0 7px var(--pc-gold), 10px 10px 0 7px rgba(0, 0, 0, .3);
+}
+/* οι ασκήσεις του τεστ δεν δίνουν XP (τα δίνει ο κόσμος που περνάς) */
+.pc-slide--test .admonition.example.is-quest-done > .admonition-title::after { content: "✔"; font-family: "Nunito", sans-serif; font-size: .8rem; line-height: 1.4; }
+span.pc-seg { cursor: default; }
+span.pc-seg:hover { background: rgba(255, 255, 255, .3); }
+span.pc-seg.is-done:hover { background: var(--pc-gold); }
+
+/* κωδικός προόδου (σελίδες με data-code) */
+.pc-code {
+  max-width: 40rem;
+  margin: 0 auto 1rem;
+  padding: .9rem 1rem 1rem;
+  font-size: .75rem;
+  background: rgba(11, 16, 38, .72);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .25), 5px 5px 0 2px rgba(0, 0, 0, .35);
+}
+.pc-code__title {
+  margin-bottom: .5rem;
+  font-family: "Comfortaa", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--pc-gold);
+}
+.pc-code__val {
+  display: inline-block;
+  margin: .2rem .4rem;
+  padding: .45rem .6rem;
+  font-family: var(--pc-pixel);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: .08em;
+  color: var(--pc-gold);
+  background: rgba(0, 0, 0, .4);
+  box-shadow: 0 0 0 2px var(--pc-gold);
+  user-select: all;
+}
+.pc-code__note { display: block; margin-top: .3rem; font-size: .65rem; opacity: .75; }
+.pc-code__form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .9rem;
+}
+.pc-code__form input {
+  width: 9rem;
+  padding: .5rem .6rem;
+  font-family: var(--pc-pixel), "Nunito", sans-serif;
+  font-size: .65rem;
+  text-transform: uppercase;
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+  border: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .5);
+}
+.pc-code__form input:focus { outline: none; box-shadow: 0 0 0 3px var(--pc-gold); }
+.pc-code__msg { min-height: 1.1em; margin-top: .5rem; font-weight: 700; }
+.pc-code__msg.is-ok  { color: #5FD08F; }
+.pc-code__msg.is-bad { color: #F08A78; }
+
 /* όποιος έχει ζητήσει λιγότερη κίνηση στο λειτουργικό του: τίποτα δεν κουνιέται */
 @media (prefers-reduced-motion: reduce) {
   .pc-game *, .pc-toast, .pc-toast * {

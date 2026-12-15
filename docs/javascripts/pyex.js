@@ -14,7 +14,11 @@
  *                                       από αποθηκευμένη πρόοδο)
  *   pyex:wrong   {widget}             — λάθος απάντηση
  *   pyex:python  {status}             — άλλαξε η κατάσταση της Python
- * και με το window.pyex = {widgets, python, reset()}.
+ * και με το window.pyex = {widgets, tests, python, reset(), complete(w), …}.
+ *
+ * Οι ασκήσεις μέσα σε ένα «??? checkpoint» (τα μικρά τεστ στην αρχή κάθε κόσμου)
+ * μπαίνουν στη λίστα tests, όχι στη widgets: δεν μετράνε στις ασκήσεις της
+ * σελίδας. Όποιος περάσει το τεστ, παίρνει όλο τον κόσμο ως λυμένο (portal.js).
  *
  * Τρία είδη κουτιών (w.kind): "code" (```exercise), "quiz" (```quiz) και "game"
  * (```game: κώδικας + καμβάς, με τη «μηχανή» του pyex_game.py). Οι «παιδικές
@@ -31,6 +35,7 @@
   var py = null;
   var widgets = [];
   var extras = [];  // οι «παιδικές χαρές»: δεν μετράνε ως ασκήσεις
+  var tests = [];   // οι ασκήσεις των τεστ (??? checkpoint): ούτε αυτές μετράνε
 
   /* ---------- Python ---------- */
 
@@ -125,6 +130,11 @@
     else span.replaceWith(box);
   }
 
+  // σε ποια λίστα πάει ένα κουτί: τεστ ή κανονική άσκηση (πριν από το mount!)
+  function listFor(span) {
+    return span.closest(".checkpoint") ? tests : widgets;
+  }
+
   function emit(name, detail) {
     document.dispatchEvent(new CustomEvent(name, { detail: detail }));
   }
@@ -140,6 +150,7 @@
 
   function exercise(span) {
     var spec = load(span);
+    var list = listFor(span);
     var box = el("div", "pyex");
     var head = el("div", "pyex__head");
     head.appendChild(el("span", "pyex__label", "Ο κώδικάς σου"));
@@ -168,8 +179,9 @@
     box.appendChild(result);
     mount(span, box);
 
-    var w = { id: spec.id, box: box, anchor: run, input: code, kind: "code", done: false };
-    widgets.push(w);
+    var w = { id: spec.id, box: box, anchor: run, input: code, kind: "code", done: false,
+              test: list === tests };
+    list.push(w);
 
     function fit() {
       code.rows = Math.max(3, code.value.split("\n").length + 1);
@@ -258,6 +270,7 @@
 
   function quiz(span) {
     var spec = load(span);
+    var list = listFor(span);
     var box = el("div", "pyquiz");
     var label = el("label", "pyquiz__ask", spec.ask);
     var input = el("input", "pyquiz__input");
@@ -277,8 +290,9 @@
     box.appendChild(msg);
     mount(span, box);
 
-    var w = { id: spec.id, box: box, anchor: btn, input: input, kind: "quiz", done: false };
-    widgets.push(w);
+    var w = { id: spec.id, box: box, anchor: btn, input: input, kind: "quiz", done: false,
+              test: list === tests };
+    list.push(w);
     var answers = spec.answers.map(normAnswer);
 
     function check() {
@@ -548,6 +562,7 @@
 
   function game(span) {
     var spec = load(span);
+    var list = listFor(span);
     var free = spec.free;
     var box = el("div", free ? "pyplay pyplay--free" : "pyex pyplay");
     var head = el("div", "pyex__head");
@@ -613,8 +628,9 @@
     box.appendChild(grid);
     mount(span, box);
 
-    var w = { id: spec.id, box: box, anchor: run, input: code, kind: "game", done: false };
-    (free ? extras : widgets).push(w);
+    var w = { id: spec.id, box: box, anchor: run, input: code, kind: "game", done: false,
+              test: !free && list === tests };
+    (free ? extras : list).push(w);
     w.canvas = canvas;
 
     var showGrid = false, cmds = null, t = 0, lines = [];
@@ -839,12 +855,21 @@
 
   /* ---------- κατάσταση & εκκίνηση ---------- */
 
-  var api = { widgets: widgets, python: "", reset: reset, snapshot: snapshot, restore: restore };
+  var api = { widgets: widgets, tests: tests, python: "", reset: reset,
+              snapshot: snapshot, restore: restore, complete: complete };
+
+  function all() { return widgets.concat(extras, tests); }
+
+  // σημειώνει μια άσκηση ως λυμένη χωρίς να τη λύσει ο μαθητής εδώ: πέρασε το
+  // τεστ του κόσμου ή έδωσε κωδικό προόδου (portal.js)
+  function complete(w) {
+    if (!w.done) solved(w, false);
+  }
 
   // όλη η πρόοδος αυτής της σελίδας, για να μεταφερθεί σε άλλον υπολογιστή (portal.js)
   function snapshot() {
     var out = {};
-    widgets.concat(extras).forEach(function (w) {
+    all().forEach(function (w) {
       KEYS.forEach(function (k) {
         var v = recall(k + w.id);
         if (v != null) out[k + w.id] = v;
@@ -856,7 +881,7 @@
   // γράφει πρόοδο από άλλον υπολογιστή· ό,τι δεν έχει μέσα μένει όπως είναι
   function restore(data) {
     var ids = {};
-    widgets.concat(extras).forEach(function (w) { ids[w.id] = true; });
+    all().forEach(function (w) { ids[w.id] = true; });
     var n = 0;
     Object.keys(data).forEach(function (key) {
       var k = KEYS.filter(function (p) { return key.indexOf(p) === 0; })[0];
@@ -872,7 +897,7 @@
 
   // σβήνει λυμένες ασκήσεις ΚΑΙ κώδικα αυτής της σελίδας
   function reset() {
-    widgets.concat(extras).forEach(function (w) {
+    all().forEach(function (w) {
       KEYS.forEach(function (k) { store(k + w.id, null); });
     });
     location.reload();
