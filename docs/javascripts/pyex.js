@@ -903,7 +903,7 @@
   /* ---------- κατάσταση & εκκίνηση ---------- */
 
   var api = { widgets: widgets, tests: tests, python: "", reset: reset,
-              snapshot: snapshot, restore: restore, complete: complete };
+              complete: complete };
 
   function all() { return widgets.concat(extras, tests); }
 
@@ -911,30 +911,6 @@
   // τεστ του κόσμου ή έδωσε κωδικό προόδου (portal.js)
   function complete(w) {
     if (!w.done) solved(w, false);
-  }
-
-  // όλη η πρόοδος αυτής της σελίδας, για να μεταφερθεί σε άλλον υπολογιστή (portal.js)
-  function snapshot() {
-    var out = {};
-    all().forEach(function (w) {
-      KEYS.forEach(function (k) {
-        var v = recall(k + w.id);
-        if (v != null) out[k + w.id] = v;
-      });
-    });
-    return out;
-  }
-
-  // γράφει πρόοδο από άλλον υπολογιστή· ό,τι δεν έχει μέσα μένει όπως είναι
-  function restore(data) {
-    var ids = {};
-    all().forEach(function (w) { ids[w.id] = true; });
-    var n = 0;
-    Object.keys(data).forEach(function (key) {
-      var k = KEYS.filter(function (p) { return key.indexOf(p) === 0; })[0];
-      if (k && ids[key.slice(k.length)]) { store(key, String(data[key])); n++; }
-    });
-    return n;
   }
 
   function setPyStatus(text) {
