@@ -10,7 +10,8 @@
  *     ## Μέρος 1: Οι επτά τελεστές { data-world="forest" data-name="Το Δάσος των Τελεστών" }
  *
  * Το data-world διαλέγει εικονίδιο (SPRITES) και χρώματα φόντου (THEMES):
- * forest, tower, chest, key, book, dragon, egg, hourglass, wings, sword, trophy.
+ * forest, tower, chest, key, book, dragon, egg, hourglass, wings, sword, trophy,
+ * cube, spike, arrow, flag.
  * Πώς χωρίζονται οι οθόνες μέσα σε έναν κόσμο (δες buildSlides):
  *   - κάθε ### ξεκινάει νέα οθόνη θεωρίας,
  *   - κάθε άσκηση (!!! example με ```exercise / ```quiz / ```game) είναι δική
@@ -18,15 +19,25 @@
  *     μαζί με τις «??? Βοήθεια» που ακολουθούν,
  *   - ένα μικρό κομμάτι (επικεφαλίδα + μία παράγραφος/κουτάκι) πριν από μια
  *     άσκηση κολλάει πάνω της, αντί να γίνει μια σχεδόν άδεια οθόνη.
- * Ό,τι είναι πριν από τον πρώτο κόσμο εμφανίζεται στον χάρτη («Πώς παίζεται;»).
+ * Ό,τι είναι πριν από τον πρώτο κόσμο ΔΕΝ εμφανίζεται στο παιχνίδι (μόνο στη
+ * σελίδα χωρίς JavaScript).
+ *
+ * Κλείδωμα: αν η σελίδα έχει τεστάκια («??? checkpoint») ή κωδικούς προόδου
+ * (data-code), καμία άσκηση δεν παραλείπεται. Το «Συνέχεια» μένει κλειδωμένο
+ * ώσπου να λυθεί η άσκηση της οθόνης, και κάθε κόσμος ανοίγει μόνο όταν
+ * τελειώσουν όλοι οι προηγούμενοι, ή με τεστάκι / κωδικό. Σελίδες χωρίς κανένα
+ * από τα δύο κρατάνε το «Παράλειψη».
  *
  * Συνέχεια από την προηγούμενη φορά (η πρόοδος μένει μόνο στον browser), δύο τρόποι:
- *   - Τεστ: ένα «??? checkpoint» μέσα σε έναν κόσμο δεν γίνεται οθόνη του κόσμου.
- *     Ανοίγει από το κουμπί «⚡ Το έχω ξανακάνει» κάτω από την κάρτα του στον
- *     χάρτη. Όποιος λύσει όλες τις ασκήσεις του, παίρνει όλο τον κόσμο ως λυμένο.
+ *   - Τεστάκι: ένα «??? checkpoint» μέσα σε έναν κόσμο (σύντομα ```quiz) δεν
+ *     γίνεται οθόνη του κόσμου. Όποιος πατήσει έναν κλειδωμένο κόσμο, παίρνει ΕΝΑ
+ *     τεστάκι με τα checkpoint όλων των ατέλειωτων κόσμων πριν από αυτόν. Κάθε
+ *     κομμάτι που λύνει, του δίνει εκείνον τον κόσμο ως λυμένο· όταν τα λύσει
+ *     όλα, ο κόσμος που ήθελε ξεκλειδώνει.
  *   - Κωδικός προόδου: data-code="WING-41" στο h2 του κόσμου. Όποιος τελειώσει
  *     τον κόσμο, βλέπει τον κωδικό (στο εφέ και στον χάρτη). Όποιος τον γράψει
- *     στον χάρτη, παίρνει ως λυμένους όλους τους κόσμους ως και αυτόν.
+ *     στον χάρτη, παίρνει ως λυμένους όλους τους κόσμους ως και αυτόν, με τον
+ *     ΑΡΧΙΚΟ κώδικα (τα χρώματα κλπ ξαναγίνονται τα default).
  *
  * Χωρίς JavaScript η σελίδα μένει μια κανονική, μεγάλη σελίδα.
  * Οι ασκήσεις και η αποθήκευση είναι στο pyex.js· εδώ μόνο ακούμε τα συμβάντα του.
@@ -254,6 +265,58 @@
       "..BB...........",
       ".oo............",
     ],
+    cube: [
+      "kkkkkkkkkkkk",
+      "khhhhhhhhhok",
+      "khyyyyyyyyok",
+      "khykkyykkyok",
+      "khykwyykwyok",
+      "khyyyyyyyyok",
+      "khyyyyyyyyok",
+      "khykyyyykyok",
+      "khyykkkkyyok",
+      "khyyyyyyyyok",
+      "kooooooooook",
+      "kkkkkkkkkkkk",
+    ],
+    spike: [
+      ".....kk.....",
+      ".....kk.....",
+      "....kwtk....",
+      "....kwtk....",
+      "...kwttTk...",
+      "...kwttTk...",
+      "..kwtttTTk..",
+      "..kwtttTTk..",
+      ".kwttttTTTk.",
+      "kkkkkkkkkkkk",
+    ],
+    arrow: [
+      "....kk....",
+      "...kcck...",
+      "..kcccck..",
+      ".kccccCck.",
+      "kcccccCCck",
+      "kkkkccCkkk",
+      "...kcCk...",
+      "...kcCk...",
+      "...kcCk...",
+      "...kkkk...",
+    ],
+    flag: [
+      "Bkkkkkkkkkkk",
+      "Bkwwkkwwkkwk",
+      "Bkwwkkwwkkwk",
+      "Bkkkwwkkwwkk",
+      "Bkkkwwkkwwkk",
+      "Bkwwkkwwkkwk",
+      "Bkkkkkkkkkkk",
+      "B...........",
+      "B...........",
+      "B...........",
+      "B...........",
+      "BB..........",
+    ],
     star: [
       "....y....",
       "...yhy...",
@@ -382,10 +445,17 @@
     wings:     ["#0A2A52", "#2C6EB5", "#8CC8F0", "#2F7A4A", "#1B4D2E"],
     sword:     ["#0D1117", "#2A3445", "#58657E", "#1E2532", "#0E1218"],
     trophy:    ["#1A1002", "#5C3D07", "#C9952A", "#3D2808", "#1C1203"],
+    cube:      ["#0A0620", "#2A0F5C", "#7A2FB8", "#3A1670", "#1A0A3A"],
+    arrow:     ["#03141F", "#0B3A5C", "#1F8FB8", "#0C4A66", "#052433"],
+    spike:     ["#12060A", "#3D0F1E", "#8A2440", "#2A0B16", "#14050B"],
+    flag:      ["#04140A", "#0E3D22", "#2F8A4E", "#145C2E", "#082E16"],
   };
 
   var SAY = {
     map: "Διάλεξε κόσμο! Αν είναι η πρώτη σου φορά, ξεκίνα από τον Κόσμο 1.",
+    mapLocked: "Ξεκίνα από τον Κόσμο 1! Κάθε κόσμος ανοίγει όταν τελειώσεις τον προηγούμενο, ή με ένα γρήγορο τεστάκι.",
+    mapCodes: "Ξεκίνα από τον Κόσμο 1! Κάθε κόσμος ανοίγει όταν τελειώσεις τον προηγούμενο, ή με τον κωδικό προόδου.",
+    locked: "Λύσε πρώτα την άσκηση για να προχωρήσεις. Κόλλησες; Άνοιξε τη Βοήθεια.",
     theory: [
       "Διάβασε με την ησυχία σου και πάτα «Συνέχεια».",
       "Δοκίμασε το παράδειγμα στο μυαλό σου πριν προχωρήσεις!",
@@ -410,6 +480,9 @@
   var worlds = [];       // {key, name, title, slides:[], widgets:[], card}
   var widgets = [];
   var tests = [];        // οι ασκήσεις των τεστ (δεν μετράνε στο σύνολο)
+  var locked = false;    // καμία παράλειψη (η σελίδα έχει τεστάκια ή κωδικούς)
+  var hasTests = false;  // ξεκλείδωμα με τεστάκι (αλλιώς μόνο με κωδικό)
+  var testView;          // η οθόνη του τεστακιού: {el, widgets, target, need}
   var game, screen, mapView, slideHost, ui = {};
   var pos = null;        // null = χάρτης, αλλιώς {w, s} ή {w, test: true}
   var memory = load();   // {last: {w,s}, at: {w: s}}
@@ -515,16 +588,15 @@
     return intro;
   }
 
-  // Το «??? checkpoint» γίνεται οθόνη τεστ: έξω από τις οθόνες του κόσμου
+  // Το «??? checkpoint» ενός κόσμου γίνεται ένα κομμάτι του τεστακιού (openTest)
   function testSlide(details, wd) {
-    var el = document.createElement("div");
-    el.className = "pc-slide md-typeset pc-off pc-slide--test";
-    el.appendChild(document.createElement("h2")).textContent = "⚡ Τεστ: " + wd.name;
+    var part = el("div", "pc-testpart");
+    part.appendChild(el("h3", null, "Κόσμος " + (wd.index + 1) + " · " + wd.name));
     Array.prototype.slice.call(details.childNodes).forEach(function (c) {
-      if (c.tagName !== "SUMMARY") el.appendChild(c);
+      if (c.tagName !== "SUMMARY") part.appendChild(c);
     });
     details.remove();
-    return { type: "test", el: el, world: wd, widgets: [] };
+    return { el: part, world: wd, widgets: [] };
   }
 
   /* ======================================================================
@@ -570,11 +642,12 @@
      Ο χάρτης (αρχική οθόνη)
      ====================================================================== */
 
-  function buildMap(intro, title) {
+  function buildMap(title) {
     var view = el("div", "pc-mapview");
     view.appendChild(el("h1", "pc-mapview__title", title));
+    var dragon = worlds.some(function (wd) { return wd.key === "dragon"; }) || /δρακ/i.test(title);
     view.appendChild(el("p", "pc-mapview__sub", "Η αποστολή σου: " + widgets.length +
-      " ασκήσεις, " + worlds.length + " κόσμοι, ένας δράκος."));
+      " ασκήσεις, " + worlds.length + " κόσμοι" + (dragon ? ", ένας δράκος." : ".")));
 
     var stage = el("div", "pc-stage");
     var torch = el("div", "pc-stage__torch");
@@ -616,13 +689,14 @@
       bar.appendChild(el("i"));
       card.appendChild(bar);
       card.appendChild(el("div", "pc-card__count"));
+      card.appendChild(el("div", "pc-card__lock", "🔒"));
       card.addEventListener("click", function () { open(i, null); });
       wd.card = card;
       var cell = el("div", "pc-cell");
       cell.appendChild(card);
-      if (wd.test) {
-        var quick = el("button", "pc-btn pc-cell__test", "⚡ Το έχω ξανακάνει");
-        quick.title = "Λύσε ένα μικρό τεστ και ο κόσμος σημειώνεται ως λυμένος";
+      if (hasTests) {  // και στον 1ο (πάντα κρυφό), για να έχουν όλες οι κάρτες ίδιο ύψος
+        var quick = el("button", "pc-btn pc-cell__test", "⚡ Ξεκλείδωσε με τεστάκι");
+        quick.title = "Λίγες γρήγορες ερωτήσεις για τους κόσμους που παραλείπεις";
         quick.addEventListener("click", function () { openTest(i); });
         wd.testBtn = quick;
         cell.appendChild(quick);
@@ -632,14 +706,6 @@
     view.appendChild(grid);
 
     if (worlds.some(function (wd) { return wd.code; })) view.appendChild(buildCodeBox());
-
-    if (intro.length) {
-      var how = el("details", "pc-how md-typeset");
-      how.appendChild(el("summary", null, "Πώς παίζεται;"));
-      intro.forEach(function (n) { how.appendChild(n); });
-      if (!memory.last) how.open = true;
-      view.appendChild(how);
-    }
 
     var links = el("div", "pc-links");
     var carry = el("button", "pc-btn pc-links__save", "💾 Πάρε την πρόοδό σου σε άλλον υπολογιστή");
@@ -750,7 +816,7 @@
 
   function current() {
     if (!pos) return null;
-    return pos.test ? worlds[pos.w].test : worlds[pos.w].slides[pos.s];
+    return pos.test ? testView : worlds[pos.w].slides[pos.s];
   }
 
   // κρύβει την προηγούμενη οθόνη και δείχνει τη sl (του κόσμου wd)
@@ -780,15 +846,16 @@
     mapView.classList.remove("pc-off");
     theme("map");
     screen.scrollTop = 0;
-    say(SAY.map);
+    say(!locked ? SAY.map : hasTests ? SAY.mapLocked : SAY.mapCodes);
     update();
   }
 
   // s === null: συνέχισε από εκεί που έμεινε σε αυτόν τον κόσμο
   function open(w, s, dir) {
+    if (!unlocked(w)) { openTest(w); return; }
     if (s == null) s = memory.at[w] || 0;
     var wd = worlds[w];
-    s = Math.max(0, Math.min(s, wd.slides.length - 1));
+    s = Math.max(0, Math.min(s, wd.slides.length - 1, frontier(wd)));
     var sl = wd.slides[s];
     enter(wd, sl, dir);
     pos = { w: w, s: s };
@@ -817,23 +884,71 @@
     update();
   }
 
-  // Το τεστ ενός κόσμου. Δεν αλλάζει το «Συνέχισε» του χάρτη (memory.last).
-  function openTest(w) {
-    var wd = worlds[w], sl = wd.test;
-    enter(wd, sl, 1, " · ΤΕΣΤ");
-    pos = { w: w, test: true };
+  function complete(wd) {
+    return count(wd.widgets) === wd.widgets.length;
+  }
+
+  // ανοιχτός κόσμος: χωρίς κλείδωμα πάντα· αλλιώς όταν έχουν τελειώσει οι προηγούμενοι
+  function unlocked(w) {
+    return !locked || worlds.slice(0, w).every(complete);
+  }
+
+  // ως πού μπορεί να πάει μέσα σε έναν κόσμο: ως την πρώτη οθόνη με άλυτη άσκηση
+  function frontier(wd) {
+    if (!locked) return wd.slides.length - 1;
+    for (var i = 0; i < wd.slides.length; i++) {
+      if (wd.slides[i].widgets.some(function (w) { return !w.done; })) return i;
+    }
+    return wd.slides.length - 1;
+  }
+
+  // οι κόσμοι που πρέπει να «περάσει» με τεστάκι για να ανοίξει ο target
+  function needFor(target) {
+    return worlds.slice(0, target).filter(function (wd) { return !complete(wd); });
+  }
+
+  // Το τεστάκι για να ξεκλειδώσει ο κόσμος target: ένα κομμάτι για κάθε
+  // ατέλειωτο κόσμο πριν από αυτόν. Δεν αλλάζει το «Συνέχισε» ώσπου να περάσει.
+  function openTest(target) {
+    var need = needFor(target);
+    if (!need.length) { open(target, null); return; }
+    var missing = need.filter(function (wd) { return !wd.test; })[0];
+    if (missing) {
+      var input = document.getElementById("pc-code-input");
+      say("🔒 Ο Κόσμος " + (target + 1) + " είναι κλειδωμένος. Τελείωσε πρώτα τον Κόσμο " +
+          (missing.index + 1) + (input ? ", ή γράψε τον κωδικό προόδου πιο κάτω." : "."));
+      if (input) {
+        input.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+        setTimeout(function () { input.focus({ preventScroll: true }); }, 300);
+      }
+      return;
+    }
+    var v = testView;
+    while (v.el.firstChild) v.el.removeChild(v.el.firstChild);
+    v.el.appendChild(el("h2", null, "🔒 Ξεκλείδωσε τον Κόσμο " + (target + 1)));
+    v.el.appendChild(el("p", null, "Ένα γρήγορο τεστάκι για " +
+      (need.length === 1 ? "τον κόσμο που παραλείπεις" : "τους κόσμους που παραλείπεις") +
+      ": γράψε την απάντηση και πάτα Enter."));
+    v.widgets = [];
+    need.forEach(function (wd) {
+      v.el.appendChild(wd.test.el);
+      v.widgets = v.widgets.concat(wd.test.widgets);
+    });
+    v.target = target;
+    enter(worlds[target], v, 1, " · ΤΕΣΤΑΚΙ");
+    pos = { w: target, test: true };
     ui.segs.innerHTML = "";
-    sl.widgets.forEach(function (x) {
+    v.widgets.forEach(function (x) {
       x.seg = el("span", "pc-seg pc-seg--exercise");
       ui.segs.appendChild(x.seg);
     });
-    if (passed(wd)) {
-      passWorld(wd);  // π.χ. το είχε περάσει, αλλά μετά μπήκαν νέες ασκήσεις
-      say("Αυτό το τεστ το έχεις περάσει! Πάτα «Συνέχεια».");
+    // κομμάτια που τα είχε λύσει από πριν (π.χ. μετά μπήκαν νέες ασκήσεις)
+    need.forEach(function (wd) { if (passed(wd)) passWorld(wd); });
+    if (!needFor(target).length) {
+      unlock(target);
     } else {
-      say("Λύσε " + (sl.widgets.length === 1 ? "την άσκηση" : "και τις " + sl.widgets.length +
-          " ασκήσεις") + " και ο κόσμος είναι δικός σου! Αν δεν θυμάσαι, ξεκίνα τον κόσμο.");
-      var first = sl.widgets.filter(function (x) { return !x.done; })[0];
+      say("Λύσε τα και ο Κόσμος " + (target + 1) + " ανοίγει! Αν δεν θυμάσαι, γύρνα στον χάρτη (◀ Πίσω).");
+      var first = v.widgets.filter(function (x) { return !x.done; })[0];
       setTimeout(function () { first.input.focus({ preventScroll: true }); }, 50);
     }
     update();
@@ -847,33 +962,43 @@
   function grant(wd) {
     var changed = false;
     wd.widgets.forEach(function (w) {
-      if (!w.done) { window.pyex.complete(w); changed = true; }
+      if (!w.done) {
+        if (w.resetCode) w.resetCode();  // ο αρχικός κώδικας, όχι μισογραμμένος
+        window.pyex.complete(w);
+        changed = true;
+      }
       markQuest(w);
     });
     return changed;
   }
 
-  // πέρασε το τεστ: ο κόσμος είναι λυμένος, το «Συνέχισε» πάει στον επόμενο
+  // πέρασε το κομμάτι ενός κόσμου: ο κόσμος είναι λυμένος
   function passWorld(wd) {
     if (!grant(wd)) return false;
     memory.at[wd.index] = 0;
-    if (wd.index + 1 < worlds.length && (!memory.last || memory.last.w <= wd.index)) {
-      memory.last = { w: wd.index + 1, s: 0 };
-    }
     save();
     return true;
+  }
+
+  // πέρασε όλο το τεστάκι: ο target ανοίγει και το «Συνέχισε» πάει εκεί
+  function unlock(target) {
+    memory.last = { w: target, s: memory.at[target] || 0 };
+    save();
+    say("Ο Κόσμος " + (target + 1) + " ξεκλείδωσε! Πάτα «Κόσμος " + (target + 1) + " ▶».");
   }
 
   function next() {
     if (!pos) return;
     if (pos.test) {
-      // πέρασε: στον επόμενο κόσμο. Δεν πέρασε: ξεκινάει αυτόν τον κόσμο κανονικά
-      if (!passed(worlds[pos.w])) open(pos.w, null, 1);
-      else if (pos.w + 1 < worlds.length) open(pos.w + 1, null, 1);
-      else showMap();
+      if (!needFor(pos.w).length) open(pos.w, null, 1);
       return;
     }
     var wd = worlds[pos.w];
+    // κλείδωμα: δεν προχωράμε με άλυτη άσκηση
+    if (locked && current().widgets.some(function (w) { return !w.done; })) {
+      say(SAY.locked);
+      return;
+    }
     if (pos.s < wd.slides.length - 1) open(pos.w, pos.s + 1, 1);
     else {
       memory.at[pos.w] = 0;
@@ -920,8 +1045,10 @@
       wd.card.classList.toggle("is-current", i === cur && done < all);
       wd.card.querySelector(".pc-card__bar i").style.width = (n ? 100 * d / n : 0) + "%";
       wd.card.querySelector(".pc-card__count").textContent = d + "/" + n;
+      var closed = !unlocked(i);
+      wd.card.classList.toggle("is-locked", closed);
       // κρυφό (όχι display: none), ώστε οι κάρτες της ίδιας σειράς να μένουν ίσες
-      if (wd.testBtn) wd.testBtn.style.visibility = n > 0 && d === n ? "hidden" : "";
+      if (wd.testBtn) wd.testBtn.style.visibility = closed ? "" : "hidden";
     });
     var l = memory.last;
     ui.go.textContent = l && worlds[l.w] ? "▶ Συνέχισε: Κόσμος " + (l.w + 1) : "▶ Ξεκίνα την περιπέτεια";
@@ -930,23 +1057,27 @@
     if (!pos) return;
     var wd = worlds[pos.w], sl = current();
     if (pos.test) {
-      var ok = passed(wd);
+      var ok = !needFor(pos.w).length;
       sl.widgets.forEach(function (x) { x.seg.classList.toggle("is-done", x.done); });
-      ui.next.textContent = !ok ? "Ξεκίνα τον κόσμο ▶" :
-        pos.w + 1 < worlds.length ? "Κόσμος " + (pos.w + 2) + " ▶" : "Στον χάρτη ▶";
-      ui.next.classList.toggle("is-skip", !ok);
+      ui.next.textContent = ok ? "Κόσμος " + (pos.w + 1) + " ▶" : "🔒 Λύσε το τεστάκι";
+      ui.next.disabled = !ok;
+      ui.next.classList.toggle("is-skip", false);
       ui.next.classList.toggle("is-ready", ok);
       return;
     }
+    var edge = frontier(wd);
     wd.slides.forEach(function (x, i) {
       x.seg.classList.toggle("is-done", x.widgets.length > 0 && x.widgets.every(function (w) { return w.done; }));
       x.seg.classList.toggle("is-seen", i < pos.s);
       x.seg.classList.toggle("is-here", i === pos.s);
+      x.seg.classList.toggle("is-locked", i > edge);
     });
     var pending = sl.widgets.some(function (w) { return !w.done; });
     var lastSlide = pos.s === wd.slides.length - 1;
-    ui.next.textContent = pending ? "Παράλειψη ▶" : lastSlide ? "Στον χάρτη ▶" : "Συνέχεια ▶";
-    ui.next.classList.toggle("is-skip", pending);
+    ui.next.textContent = pending ? (locked ? "🔒 Λύσε την άσκηση" : "Παράλειψη ▶") :
+      lastSlide ? "Στον χάρτη ▶" : "Συνέχεια ▶";
+    ui.next.disabled = locked && pending;
+    ui.next.classList.toggle("is-skip", pending && !locked);
     ui.next.classList.toggle("is-ready", !pending && sl.widgets.length > 0);
   }
 
@@ -1278,14 +1409,17 @@
     var tab = document.querySelector(".md-tabs__item--active a, .md-tabs__link--active");
     var exitHref = tab ? tab.href : "../../";
 
-    var intro = buildSlides(article);
+    buildSlides(article);
+    hasTests = worlds.some(function (wd) { return wd.test; });
+    locked = hasTests || worlds.some(function (wd) { return wd.code; });
     buildShell(exitHref);
-    mapView = buildMap(intro, title);
+    mapView = buildMap(title);
     slideHost.appendChild(mapView);
     worlds.forEach(function (wd) {
       wd.slides.forEach(function (sl) { slideHost.appendChild(sl.el); });
-      if (wd.test) slideHost.appendChild(wd.test.el);
     });
+    testView = { type: "test", el: el("div", "pc-slide md-typeset pc-off pc-slide--test"), widgets: [] };
+    slideHost.appendChild(testView.el);
 
     // από εδώ και πέρα: κρύβεται το site, φωτεινό θέμα στις κάρτες (ευανάγνωστο στην τάξη)
     document.body.classList.add("pc-game-on");
@@ -1329,28 +1463,32 @@
     });
   }
 
-  // λύθηκε μια άσκηση ενός τεστ: στην τελευταία, όλος ο κόσμος γίνεται λυμένος
+  // λύθηκε μια ερώτηση του τεστακιού: κάθε κομμάτι που τελειώνει δίνει τον κόσμο
+  // του, και όταν τελειώσουν όλα, ξεκλειδώνει ο κόσμος που ζήτησε
   function testSolved(w) {
-    var wd = w.world;
-    burst(w.anchor, true);  // τα τεστ δεν δίνουν XP: τα δίνει ο κόσμος που περνάς
+    var wd = w.world, v = testView;
+    burst(w.anchor, true);  // τα τεστάκια δεν δίνουν XP: τα δίνει ο κόσμος που περνάς
     markQuest(w);
-    if (!passed(wd)) {
+    if (passed(wd) && passWorld(wd)) {
+      toast(SPRITES.chest, "Κόσμος " + (wd.index + 1) + " ✔", "«" + wd.name + "» είναι λυμένος!");
+    }
+    if (!pos || !pos.test) { update(); return; }
+    if (!needFor(pos.w).length) {
+      unlock(pos.w);
       update();
-      say(pick(["Σωστό! Πάμε στην επόμενη.", "Τέλεια! Συνέχισε από κάτω.", "Μπράβο! Άλλη μία."],
-               count(wd.test.widgets)));
-      var nxt = wd.test.widgets.filter(function (x) { return !x.done; })[0];
-      if (nxt) setTimeout(function () { nxt.input.focus({ preventScroll: true }); }, 400);
+      if (count(widgets) === widgets.length) {
+        toast(SPRITES.trophy, "Τα κατάφερες! 🏆", "Όλες οι ασκήσεις αυτής της σελίδας είναι λυμένες.", true);
+      }
+      setTimeout(function () { ui.next.focus({ preventScroll: true }); }, 60);
       return;
     }
-    passWorld(wd);
     update();
-    say("Πέρασες το τεστ! Ο κόσμος είναι δικός σου.");
-    if (count(widgets) === widgets.length) {
-      toast(SPRITES.trophy, "Τα κατάφερες! 🏆", "Όλες οι ασκήσεις αυτής της σελίδας είναι λυμένες.", true);
-    } else {
-      toast(SPRITES.chest, "Κόσμος " + (wd.index + 1) + " ✔", "Πέρασες το τεστ: «" + wd.name + "» είναι λυμένος!");
-    }
-    setTimeout(function () { ui.next.focus({ preventScroll: true }); }, 60);
+    say(pick(["Σωστό! Πάμε στην επόμενη.", "Τέλεια! Συνέχισε από κάτω.", "Μπράβο! Άλλη μία."], count(v.widgets)));
+    var nxt = v.widgets.filter(function (x) { return !x.done; })[0];
+    if (nxt) setTimeout(function () {
+      nxt.input.focus({ preventScroll: true });
+      nxt.box.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    }, 350);
   }
 
   // πράσινη τελίτσα = η Python είναι έτοιμη, κίτρινη = φορτώνει, κόκκινη = πρόβλημα

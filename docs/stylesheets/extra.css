@@ -967,24 +967,6 @@ body.pc-game-on > .md-banner {
   font-size: 1.3em;
 }
 
-.md-typeset.pc-how {
-  max-width: 40rem;
-  margin: 0 auto 1rem;
-  text-align: left;
-  color: var(--pc-ink);
-  background: var(--pc-paper);
-  border: none;
-  border-radius: 0;
-  box-shadow: 0 0 0 3px #0B1026, 6px 6px 0 3px rgba(0, 0, 0, .3);
-}
-.md-typeset.pc-how > summary {
-  padding: .6rem 1rem;
-  font-family: "Comfortaa", "Nunito", sans-serif;
-  font-weight: 700;
-  cursor: pointer;
-}
-.md-typeset.pc-how > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
-
 /* ---------- κάτω μπάρα ---------- */
 .pc-bottom {
   display: flex;
@@ -1227,6 +1209,28 @@ body.pc-game-on > .md-banner {
   font-size: .6rem;
 }
 .pc-cell__test:hover, .pc-cell__test:focus-visible { background: var(--pc-gold); color: #1A1530 !important; }
+
+/* κλείδωμα (σελίδες με τεστάκια): κλειδωμένος κόσμος, κλειδωμένο «Συνέχεια» */
+.pc-card__lock { display: none; position: absolute; top: .5rem; right: .6rem; font-size: 1rem; }
+.pc-card.is-locked .pc-card__lock { display: block; }
+.pc-card.is-locked .pc-card__art,
+.pc-card.is-locked .pc-card__name,
+.pc-card.is-locked .pc-card__bar { opacity: .45; }
+.pc-btn:disabled,
+.pc-btn:disabled:hover {
+  cursor: not-allowed;
+  transform: none;
+  background: rgba(11, 16, 38, .7);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .2);
+  opacity: .75;
+  animation: none;
+}
+.pc-seg.is-locked { cursor: not-allowed; opacity: .4; }
+.pc-seg.is-locked:hover { background: rgba(255, 255, 255, .18); }
+
+/* το τεστάκι: ένα κομμάτι για κάθε κόσμο που παραλείπεται */
+.md-typeset .pc-testpart { margin-top: 1.2rem; }
+.md-typeset .pc-testpart > h3 { margin: 0 0 .4rem; }
 
 /* η οθόνη του τεστ: χρυσό πλαίσιο */
 .md-typeset.pc-slide--test {

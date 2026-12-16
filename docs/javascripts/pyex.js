@@ -211,6 +211,14 @@
       code.focus();
     });
 
+    // ξανά ο αρχικός κώδικας, χωρίς τίποτα αποθηκευμένο (ξεκλείδωμα με τεστάκι/κωδικό)
+    w.resetCode = function () {
+      code.value = spec.code;
+      store("pyex:code:" + spec.id, null);
+      result.hidden = true;
+      fit();
+    };
+
     run.addEventListener("click", go);
 
     function show(ok, message, screen) {
@@ -337,6 +345,7 @@
   var GAME_PALETTE = {
     k: "#1A1530", w: "#FFFFFF", y: "#F9D649", o: "#D9A514", p: "#8B5CF6",
     g: "#5BBE5F", G: "#2F8A3E", n: "#FFF4D6", h: "#FFE066", c: "#BFE9FF",
+    t: "#D5DBE6", T: "#8A93A8",
   };
   // ίδια μεγέθη με το IMAGES του pyex_game.py (× 3 pixel)
   var GAME_SPRITES = {
@@ -361,6 +370,32 @@
     ]],
     coin: [[
       "..oooo..", ".oyyyyo.", "oyywyyyo", "oywyyyyo", "oyyyyyyo", "oyyyyyyo", ".oyyyyo.", "..oooo..",
+    ]],
+    cube: [[
+      "kkkkkkkkkkkk",
+      "khhhhhhhhhok",
+      "khyyyyyyyyok",
+      "khykkyykkyok",
+      "khykwyykwyok",
+      "khyyyyyyyyok",
+      "khyyyyyyyyok",
+      "khykyyyykyok",
+      "khyykkkkyyok",
+      "khyyyyyyyyok",
+      "kooooooooook",
+      "kkkkkkkkkkkk",
+    ]],
+    spike: [[
+      ".....kk.....",
+      ".....kk.....",
+      "....kwtk....",
+      "....kwtk....",
+      "...kwttTk...",
+      "...kwttTk...",
+      "..kwtttTTk..",
+      "..kwtttTTk..",
+      ".kwttttTTTk.",
+      "kkkkkkkkkkkk",
     ]],
   };
   var spriteCache = {};
@@ -696,6 +731,18 @@
       code.focus();
     });
     run.addEventListener("click", go);
+
+    // Ξεκλείδωμα με κωδικό: τα χρώματα κλπ ξαναγίνονται τα αρχικά. Σβήνουμε και
+    // το «pass», ώστε το επόμενο βήμα να ξεκινήσει από τον αρχικό του κώδικα.
+    w.resetCode = function () {
+      if (live && live.w === w) stopGame();
+      code.value = spec.code;
+      ["pyex:code:", "pyex:pass:", "pyex:nocarry:"].forEach(function (k) { store(k + spec.id, null); });
+      note.hidden = true;
+      result.hidden = true;
+      idle();
+      fit();
+    };
 
     // Φέρνει τον κώδικα του μαθητή από το προηγούμενο βήμα, αν δεν έχει γράψει
     // ακόμα τίποτα εδώ. Το καλεί το portal.js κάθε φορά που ανοίγει η οθόνη (ο

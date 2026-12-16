@@ -141,7 +141,9 @@ nav:
           - 'Μάθημα 3 · πανδύσκολες': beginners/exercises/lesson-03-extreme.md
       - Βήμα-βήμα:
           - 'Αριθμητικές πράξεις': beginners/step-by-step/arithmetic.md
+          - 'if / else': beginners/step-by-step/if-else.md
           - 'Παιχνίδι: το δρακάκι': beginners/step-by-step/flying-dragon.md
+          - 'Παιχνίδι: ο κύβος': beginners/step-by-step/jumping-cube.md
 
   - Προχωρημένοι:                              # <-- ΟΝΟΜΑ ΚΑΡΤΕΛΑΣ 2
       - advanced/index.md
